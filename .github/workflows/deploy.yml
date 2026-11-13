@@ -19,7 +19,7 @@ jobs:
           command_timeout: 30m
           script: |
             set -e
-            cd /home/stzk/rockyblog || cd /home/stzk/nextblog
+            cd /home/ubuntu/rockyblog || cd /home/stzk/rockyblog || cd /home/stzk/nextblog
             git fetch --all
             git reset --hard origin/main
             docker compose build --no-cache app

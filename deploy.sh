@@ -5,6 +5,12 @@ echo "========================================="
 echo "   Updating RockyBlog to Latest Version  "
 echo "========================================="
 
+# Ensure .env exists
+if [ ! -f .env ]; then
+  echo "[-] Creating .env from .env.example..."
+  cp .env.example .env
+fi
+
 echo "[1/3] Fetching and syncing latest code from origin/main..."
 git fetch origin main
 git reset --hard origin/main
