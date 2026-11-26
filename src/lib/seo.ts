@@ -1,11 +1,11 @@
 /**
  * Canonical Site SEO Configuration
- * Primary domain: https://aviatorgameguide.com
+ * Primary domain: https://stock-247.com
  */
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.SITE_URL ||
-  "https://aviatorgameguide.com"
+  "https://stock-247.com"
 ).replace(/\/+$/, "")
 
 /**
@@ -13,8 +13,8 @@ export const SITE_URL = (
  *
  * Rules:
  * 1. Always returns absolute HTTPS URL using the authoritative domain.
- * 2. Homepage is strictly self-referencing with a trailing slash: "https://aviatorgameguide.com/"
- * 3. Subpages adhere to website URL convention without trailing slash: e.g. "https://aviatorgameguide.com/blog"
+ * 2. Homepage is strictly self-referencing with a trailing slash: "https://stock-247.com/"
+ * 3. Subpages adhere to website URL convention without trailing slash: e.g. "https://stock-247.com/blog"
  * 4. Strips query parameters (such as UTM tags, tracking, search params) and hashes to prevent duplicate canonicals.
  * 5. Normalizes duplicate slashes.
  */
