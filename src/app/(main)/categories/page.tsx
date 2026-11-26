@@ -1,15 +1,22 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import { FolderHeart } from 'lucide-react';
+import { getCanonicalUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Categories | Stock247',
   description: 'Browse stock market analysis, options strategies, and crypto signals by category.',
   alternates: {
-    canonical: '/categories',
+    canonical: getCanonicalUrl('/categories'),
+  },
+  openGraph: {
+    title: 'Categories | Stock247',
+    description: 'Browse stock market analysis, options strategies, and crypto signals by category.',
+    url: getCanonicalUrl('/categories'),
   },
 };
 

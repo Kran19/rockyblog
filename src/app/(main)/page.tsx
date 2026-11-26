@@ -1,4 +1,5 @@
 import Link from "next/link"
+import type { Metadata } from "next"
 import { Button } from "@/components/ui/button"
 import { Hero } from "@/components/home/hero/Hero"
 import { prisma } from "@/lib/prisma"
@@ -6,10 +7,19 @@ import Image from "next/image"
 import { SafeImage } from "@/components/ui/SafeImage"
 import { Gamepad2 } from 'lucide-react'
 import { PostCardItem } from "@/components/blog/PostCardItem"
-
+import { getCanonicalUrl } from "@/lib/seo"
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // Revalidate page every 60 seconds (ISR)
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: getCanonicalUrl("/"),
+  },
+  openGraph: {
+    url: getCanonicalUrl("/"),
+  },
+};
 
 export default async function Home() {
   let settings = null;

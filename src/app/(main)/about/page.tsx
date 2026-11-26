@@ -1,11 +1,18 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { Target, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
+import { getCanonicalUrl } from '@/lib/seo';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'About Stock247 - Real-Time Market Intelligence & Signals',
   description: 'Learn more about Stock247 and our mission for real-time market telemetry, options trading analysis, and strategic gaming mechanics.',
   alternates: {
-    canonical: '/about',
+    canonical: getCanonicalUrl('/about'),
+  },
+  openGraph: {
+    title: 'About Stock247 - Real-Time Market Intelligence & Signals',
+    description: 'Learn more about Stock247 and our mission for real-time market telemetry, options trading analysis, and strategic gaming mechanics.',
+    url: getCanonicalUrl('/about'),
   },
 };
 

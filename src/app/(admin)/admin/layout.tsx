@@ -1,9 +1,18 @@
 import { ReactNode } from "react"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { FileText, LayoutDashboard, Tags, Users, Settings, User, LogOut, Image as ImageIcon, BarChart2, ShieldCheck, MousePointerClick } from "lucide-react"
 import { auth, signOut } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { ThemeToggle } from "@/components/theme-toggle"
+
+export const metadata: Metadata = {
+  title: "Admin Panel",
+  robots: {
+    index: false,
+    follow: false,
+  },
+}
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await auth()

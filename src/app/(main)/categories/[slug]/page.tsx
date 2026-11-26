@@ -4,22 +4,43 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { PostCardItem } from '@/components/blog/PostCardItem';
+import { getCanonicalUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
-  const category = await prisma.category.findUnique({
-    where: { slug: resolvedParams.slug },
-  });
+  let category = null;
+  try {
+    category = await prisma.category.findUnique({
+      where: { slug: resolvedParams.slug },
+    });
+  } catch (err) {
+    console.warn("Database unreachable during metadata generation for category page.", err);
+  }
 
-  if (!category) return { title: 'Category Not Found' };
+  if (!category) {
+    return {
+      title: 'Category Not Found',
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const canonicalUrl = getCanonicalUrl(`/categories/${category.slug}`)
 
   return {
     title: `${category.name} - Stock247`,
     description: category.description || `Browse all posts in the ${category.name} category.`,
     alternates: {
-      canonical: `/categories/${category.slug}`,
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: `${category.name} - Stock247`,
+      description: category.description || `Browse all posts in the ${category.name} category.`,
+      url: canonicalUrl,
     },
   };
 }

@@ -1,14 +1,21 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { PostCardItem } from '@/components/blog/PostCardItem';
+import { getCanonicalUrl } from '@/lib/seo';
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // ISR
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Market Insights - Stock247',
   description: 'Read our latest stock market telemetry, options trading analysis, and market signals.',
   alternates: {
-    canonical: '/blog',
+    canonical: getCanonicalUrl('/blog'),
+  },
+  openGraph: {
+    title: 'Market Insights - Stock247',
+    description: 'Read our latest stock market telemetry, options trading analysis, and market signals.',
+    url: getCanonicalUrl('/blog'),
   },
 };
 

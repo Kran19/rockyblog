@@ -1,8 +1,16 @@
-export const metadata = {
+import type { Metadata } from 'next'
+import { getCanonicalUrl } from '@/lib/seo'
+
+export const metadata: Metadata = {
   title: 'Privacy Policy | Stock247',
-  description: 'Privacy Policy and Terms for Stock247 (stock-247.com)',
+  description: 'Privacy Policy and Terms for Stock247',
   alternates: {
-    canonical: '/privacy',
+    canonical: getCanonicalUrl('/privacy'),
+  },
+  openGraph: {
+    title: 'Privacy Policy | Stock247',
+    description: 'Privacy Policy and Terms for Stock247',
+    url: getCanonicalUrl('/privacy'),
   },
 }
 

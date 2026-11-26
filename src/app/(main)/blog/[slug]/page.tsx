@@ -8,6 +8,7 @@ import { FullScreenBlogPopup } from "@/components/blog/FullScreenBlogPopup"
 import { FaqAccordion } from "@/components/blog/FaqAccordion"
 import { SafeImage } from "@/components/ui/SafeImage"
 import { MetaPixel } from "@/components/analytics/MetaPixel"
+import { getCanonicalUrl, SITE_URL } from "@/lib/seo"
 import Link from "next/link"
 import { Calendar, Clock } from "lucide-react"
 
@@ -38,14 +39,20 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
     console.warn("Database unreachable during metadata generation for blog page.", err)
   }
 
-  if (!post) {
-    return { title: "Stock Market Article | Stock247" }
+  if (!post || post.status !== "PUBLISHED") {
+    return {
+      title: "Article Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    }
   }
 
   const title = post.metaTitle || post.title
   const description = post.metaDescription || post.excerpt || "Read our latest stock market and trading insights on Stock247."
-  const canonicalUrl = `https://stock-247.com/blog/${post.slug}`
-  const bannerImage = post.featuredImage || "https://stock-247.com/images/default-blog-banner.svg"
+  const canonicalUrl = getCanonicalUrl(`/blog/${post.slug}`)
+  const bannerImage = post.featuredImage || `${SITE_URL}/images/default-blog-banner.svg`
 
   return {
     title,

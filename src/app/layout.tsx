@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
+import { SITE_URL } from "@/lib/seo";
 
 const outfit = Outfit({
   variable: "--font-sans",
@@ -13,16 +14,15 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://stock-247.com"),
-  title: "Stock247 - Real-Time Market Insights, Stock Signals & Trading Guides",
-  description: "Elite destination for stock market analysis, options trading strategies, algorithmic market insights, and crash game mechanics.",
-  alternates: {
-    canonical: "/",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Stock247 - Real-Time Market Insights, Stock Signals & Trading Guides",
+    template: "%s | Stock247",
   },
+  description: "Elite destination for stock market analysis, options trading strategies, algorithmic market insights, and crash game mechanics.",
   openGraph: {
     title: "Stock247 - Real-Time Market Insights, Stock Signals & Trading Guides",
     description: "Elite destination for stock market analysis, options trading strategies, algorithmic market insights, and crash game mechanics.",
-    url: "/",
     siteName: "Stock247",
     locale: "en_US",
     type: "website",

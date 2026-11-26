@@ -1,10 +1,9 @@
 import { MetadataRoute } from "next"
 import { prisma } from "@/lib/prisma"
+import { getCanonicalUrl } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 3600 // Revalidate sitemap every hour for fresh updates
-
-const BASE_URL = process.env.NEXTAUTH_URL || process.env.AUTH_URL || "https://stock-247.com"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date()
@@ -12,37 +11,43 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static core routes
   const staticRoutes: MetadataRoute.Sitemap = [
     {
-      url: BASE_URL,
+      url: getCanonicalUrl("/"),
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
-      url: `${BASE_URL}/blog`,
+      url: getCanonicalUrl("/blog"),
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/about`,
+      url: getCanonicalUrl("/categories"),
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: getCanonicalUrl("/about"),
       lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${BASE_URL}/contact`,
+      url: getCanonicalUrl("/contact"),
       lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
-      url: `${BASE_URL}/privacy`,
+      url: getCanonicalUrl("/privacy"),
       lastModified: currentDate,
       changeFrequency: "yearly",
       priority: 0.4,
     },
     {
-      url: `${BASE_URL}/terms`,
+      url: getCanonicalUrl("/terms"),
       lastModified: currentDate,
       changeFrequency: "yearly",
       priority: 0.4,
@@ -58,13 +63,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
 
     const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
-      url: `${BASE_URL}/blog/${post.slug}`,
+      url: getCanonicalUrl(`/blog/${post.slug}`),
       lastModified: post.updatedAt || post.createdAt,
       changeFrequency: "weekly",
       priority: 0.8,
     }))
 
-    return [...staticRoutes, ...postRoutes]
+    // Dynamic categories
+    const categories = await prisma.category.findMany({
+      select: { slug: true },
+    })
+
+    const categoryRoutes: MetadataRoute.Sitemap = categories.map((cat) => ({
+      url: getCanonicalUrl(`/categories/${cat.slug}`),
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }))
+
+    return [...staticRoutes, ...postRoutes, ...categoryRoutes]
   } catch (error) {
     console.error("Sitemap generation error:", error)
     return staticRoutes

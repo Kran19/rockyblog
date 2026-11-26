@@ -1,10 +1,16 @@
 import { Metadata } from "next"
+import { getCanonicalUrl } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "Terms of Service - Stock247",
-  description: "Terms of Service for Stock247 (stock-247.com) market analysis blog.",
+  description: "Terms of Service for Stock247 market analysis blog.",
   alternates: {
-    canonical: "/terms",
+    canonical: getCanonicalUrl("/terms"),
+  },
+  openGraph: {
+    title: "Terms of Service - Stock247",
+    description: "Terms of Service for Stock247 market analysis blog.",
+    url: getCanonicalUrl("/terms"),
   },
 }
 
