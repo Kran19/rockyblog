@@ -21,6 +21,7 @@ docker compose up -d
 
 echo "[3/3] Syncing Prisma database schema..."
 docker compose exec -T app npx prisma db push || true
+docker compose exec -T app npx tsx prisma/reset-admin.ts || true
 
 echo "========================================="
 echo "   Deployment Complete Successfully!     "

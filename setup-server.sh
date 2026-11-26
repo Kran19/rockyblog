@@ -64,6 +64,7 @@ docker compose up -d
 # 6. Apply database schema
 echo "[5/6] Syncing database schema with Prisma..."
 docker compose exec -T app npx prisma db push || true
+docker compose exec -T app npx tsx prisma/reset-admin.ts || true
 
 # 7. Obtain SSL certificate with Certbot
 echo "[6/6] Requesting Let's Encrypt SSL Certificate for $DOMAIN..."
