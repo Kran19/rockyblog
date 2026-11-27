@@ -16,10 +16,10 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-24">
+    <div className="container mx-auto max-w-4xl px-4 py-12 sm:py-24">
       <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight mb-4 text-white">Privacy Policy for Stock247</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-foreground">Privacy Policy for Stock247</h1>
           <p className="text-muted-foreground">Effective Date: {new Date().toLocaleDateString()}</p>
         </div>
 

@@ -70,27 +70,27 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/20 blur-[150px] rounded-full -z-10" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-500/20 blur-[150px] rounded-full -z-10" />
       
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary mb-4 text-sm font-medium">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <div className="text-center mb-10 sm:mb-16">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary mb-4 text-xs sm:text-sm font-medium">
             Category
           </div>
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-4 bg-gradient-to-br from-foreground to-foreground/50 bg-clip-text text-transparent">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-3 sm:mb-4 bg-gradient-to-br from-foreground to-foreground/60 bg-clip-text text-transparent">
             {category.name}
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base sm:text-xl text-muted-foreground max-w-2xl mx-auto">
             {category.description || `Explore our latest articles and updates in ${category.name}.`}
           </p>
         </div>
         
         {posts.length === 0 ? (
-          <div className="text-center py-20 glass-card rounded-3xl border border-white/10 shadow-2xl backdrop-blur-xl bg-background/60">
-            <p className="text-2xl text-muted-foreground font-semibold">
+          <div className="text-center py-16 sm:py-20 glass-card rounded-2xl sm:rounded-3xl border border-border/80 dark:border-white/10 shadow-xl backdrop-blur-xl bg-card/60 dark:bg-background/60">
+            <p className="text-xl sm:text-2xl text-muted-foreground font-semibold">
               No posts found in this category yet.
             </p>
           </div>
         ) : (
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post: any) => (
               <PostCardItem key={post.id} post={post} />
             ))}

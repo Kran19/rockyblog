@@ -32,29 +32,29 @@ export default async function BlogPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen bg-background relative overflow-hidden transition-colors">
       {/* Ambient background glow */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-emerald-500/20 blur-[150px] rounded-full -z-10" />
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-cyan-500/20 blur-[150px] rounded-full -z-10" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/15 blur-[150px] rounded-full -z-10" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-cyan-500/15 blur-[150px] rounded-full -z-10" />
       
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-4 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <div className="text-center mb-10 sm:mb-16">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-3 sm:mb-4 bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-400 bg-clip-text text-transparent">
             Market Insights &amp; Signals
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base sm:text-xl text-muted-foreground max-w-2xl mx-auto">
             Dive into institutional stock analysis, options order flow breakdowns, and provably fair multiplier guides.
           </p>
         </div>
         
         {posts.length === 0 ? (
-          <div className="text-center py-20 glass-card rounded-3xl border border-white/10 shadow-2xl backdrop-blur-xl bg-background/60">
-            <p className="text-2xl text-muted-foreground font-semibold">
+          <div className="text-center py-16 sm:py-20 glass-card rounded-2xl sm:rounded-3xl border border-border/80 dark:border-white/10 shadow-xl backdrop-blur-xl bg-card/60 dark:bg-background/60">
+            <p className="text-xl sm:text-2xl text-muted-foreground font-semibold">
               Content is coming soon! Check back later.
             </p>
           </div>
         ) : (
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {posts.map((post: any) => (
               <PostCardItem key={post.id} post={post} />
             ))}

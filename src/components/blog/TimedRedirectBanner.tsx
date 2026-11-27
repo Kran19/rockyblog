@@ -86,20 +86,20 @@ export function TimedRedirectBanner({
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 max-w-md w-full p-4 rounded-2xl bg-slate-900/95 border border-emerald-500/40 shadow-2xl backdrop-blur-md text-white animate-in slide-in-from-bottom-5 duration-300">
+    <div className="fixed bottom-4 right-4 left-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 sm:max-w-md p-4 rounded-2xl bg-card/95 dark:bg-slate-900/95 border border-border/80 dark:border-emerald-500/40 shadow-2xl backdrop-blur-md text-foreground dark:text-white animate-in slide-in-from-bottom-5 duration-300">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
-            <Clock className="w-4 h-4 text-emerald-400 animate-spin" style={{ animationDuration: "3s" }} />
+          <div className="w-8 h-8 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+            <Clock className="w-4 h-4 text-emerald-500 dark:text-emerald-400 animate-spin" style={{ animationDuration: "3s" }} />
           </div>
           <div>
-            <p className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Timed Redirect Notice</p>
-            <p className="text-sm font-semibold text-white">
+            <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Timed Redirect Notice</p>
+            <p className="text-sm font-semibold text-foreground dark:text-white">
               {redirecting ? (
                 <span>Redirecting now...</span>
               ) : (
                 <span>
-                  You will be redirected in <strong className="text-emerald-400 font-extrabold text-base">{secondsLeft}</strong> seconds...
+                  You will be redirected in <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold text-base">{secondsLeft}</strong> seconds...
                 </span>
               )}
             </p>
@@ -108,7 +108,7 @@ export function TimedRedirectBanner({
 
         <button
           onClick={handleCancelRedirect}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted dark:hover:bg-slate-800 transition-colors"
           title="Cancel Redirect"
         >
           <X className="w-4 h-4" />
@@ -125,7 +125,7 @@ export function TimedRedirectBanner({
         </button>
         <button
           onClick={handleCancelRedirect}
-          className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded-lg text-xs transition-colors"
+          className="py-2 px-3 bg-muted dark:bg-slate-800 hover:bg-muted/80 dark:hover:bg-slate-700 text-foreground dark:text-slate-300 font-medium rounded-lg text-xs transition-colors"
         >
           Cancel
         </button>

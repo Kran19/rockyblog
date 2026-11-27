@@ -16,16 +16,16 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden py-24">
+    <div className="min-h-screen bg-background relative overflow-hidden py-12 sm:py-24">
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 blur-[150px] rounded-full -z-10" />
       
       <div className="container mx-auto max-w-4xl px-4 relative z-10">
-        <div className="glass-card rounded-3xl border border-emerald-500/20 shadow-2xl backdrop-blur-xl bg-background/60 p-8 md:p-12 lg:p-16">
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-8 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent">
+        <div className="glass-card rounded-2xl sm:rounded-3xl border border-emerald-500/20 shadow-2xl backdrop-blur-xl bg-card/60 dark:bg-background/60 p-6 sm:p-10 md:p-12 lg:p-16">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-6 sm:mb-8 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent">
             Terms of Service
           </h1>
           
-          <div className="prose prose-invert prose-p:text-muted-foreground prose-headings:text-foreground max-w-none prose-a:text-emerald-400 hover:prose-a:text-emerald-300">
+          <div className="prose dark:prose-invert prose-p:text-muted-foreground prose-headings:text-foreground max-w-none prose-a:text-emerald-500 hover:prose-a:text-emerald-400">
             <p>Last updated: August 11, 2026</p>
 
             <h2>1. Acceptance of Terms</h2>

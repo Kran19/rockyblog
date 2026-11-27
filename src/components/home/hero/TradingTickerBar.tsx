@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { TrendingUp, TrendingDown, Zap, ShieldCheck } from "lucide-react"
+import { TrendingUp, TrendingDown } from "lucide-react"
 
 interface TickerItem {
   symbol: string
@@ -29,29 +29,31 @@ export function TradingTickerBar() {
   const displayItems = [...TICKER_DATA, ...TICKER_DATA, ...TICKER_DATA]
 
   return (
-    <div className="w-full bg-slate-950/90 border-y border-emerald-500/20 py-2.5 overflow-hidden relative z-20 backdrop-blur-md">
+    <div className="w-full bg-card/90 dark:bg-slate-950/90 border-y border-border/80 dark:border-emerald-500/20 py-2 sm:py-2.5 overflow-hidden relative z-20 backdrop-blur-md transition-colors">
       <div className="flex w-max animate-[ticker_35s_linear_infinite] hover:[animation-play-state:paused]">
         {displayItems.map((item, idx) => (
           <div
             key={idx}
-            className="inline-flex items-center space-x-3 px-6 text-xs font-semibold shrink-0 border-r border-slate-800/80"
+            className="inline-flex items-center space-x-2.5 sm:space-x-3 px-4 sm:px-6 text-[11px] sm:text-xs font-semibold shrink-0 border-r border-border/60 dark:border-slate-800/80"
           >
             {item.tag && (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase tracking-widest">
+              <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 uppercase tracking-widest">
                 {item.tag}
               </span>
             )}
-            <span className="text-slate-200 font-bold tracking-tight">{item.symbol}</span>
-            <span className="text-slate-400">{item.price}</span>
+            <span className="text-foreground font-bold tracking-tight">{item.symbol}</span>
+            <span className="text-muted-foreground">{item.price}</span>
             <span
               className={`inline-flex items-center space-x-0.5 font-extrabold ${
-                item.isPositive ? "text-emerald-400" : "text-rose-400"
+                item.isPositive
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-rose-600 dark:text-rose-400"
               }`}
             >
               {item.isPositive ? (
-                <TrendingUp className="w-3 h-3 text-emerald-400" />
+                <TrendingUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <TrendingDown className="w-3 h-3 text-rose-400" />
+                <TrendingDown className="w-3 h-3 text-rose-600 dark:text-rose-400" />
               )}
               <span>{item.change}</span>
             </span>

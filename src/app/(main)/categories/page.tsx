@@ -31,12 +31,12 @@ export default async function CategoriesPage() {
   });
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-24 min-h-[calc(100vh-16rem)]">
+    <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24 min-h-[calc(100vh-16rem)]">
       <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
-        <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-4">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-3 sm:mb-4">
           Browse by <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-500">Category</span>
         </h1>
-        <p className="text-xl text-muted-foreground mb-16 max-w-2xl">
+        <p className="text-base sm:text-xl text-muted-foreground mb-10 sm:mb-16 max-w-2xl">
           Dive deep into specific gaming niches. Select a category below to see all related drops.
         </p>
 

@@ -290,7 +290,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
       </div>
 
       {/* Article Content Body */}
-      <main className="max-w-4xl mx-auto prose prose-invert prose-emerald lg:prose-lg leading-relaxed text-foreground/90">
+      <main className="max-w-4xl mx-auto prose dark:prose-invert prose-emerald lg:prose-lg leading-relaxed text-foreground/90">
         <div dangerouslySetInnerHTML={{ __html: post.content || "" }} />
       </main>
 

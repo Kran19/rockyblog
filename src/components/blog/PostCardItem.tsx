@@ -2,10 +2,8 @@
 
 import React from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { SafeImage } from "@/components/ui/SafeImage"
 import { useBlogTracker } from "@/hooks/useBlogTracker"
-import { ExternalLink } from "lucide-react"
 
 interface PostCardItemProps {
   post: {
@@ -55,31 +53,31 @@ export function PostCardItem({ post }: PostCardItemProps) {
       rel={isExternal ? "noopener noreferrer" : undefined}
       className="group block h-full cursor-pointer"
     >
-      <div className="h-full flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-xl backdrop-blur-xl bg-background/40 hover:bg-background/60 transition-all duration-500 hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:-translate-y-2 group-hover:border-primary/50 relative">
+      <div className="h-full flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 dark:border-white/10 shadow-md dark:shadow-xl backdrop-blur-xl bg-card/70 dark:bg-background/40 hover:bg-card/95 dark:hover:bg-background/60 transition-all duration-300 hover:shadow-lg dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:-translate-y-1.5 group-hover:border-emerald-500/50 relative">
         {/* Glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
         {/* Featured Image */}
-        <div className="w-full h-56 overflow-hidden bg-muted relative">
-          <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500 z-10" />
+        <div className="w-full h-48 sm:h-56 overflow-hidden bg-muted relative">
+          <div className="absolute inset-0 bg-black/10 dark:bg-black/30 group-hover:bg-transparent transition-colors duration-300 z-10" />
           <SafeImage
             src={post.featuredImage}
             alt={post.featuredImageAlt || post.title}
             fallbackText={post.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
 
         {/* Content Body */}
-        <div className="p-6 flex-1 flex flex-col">
+        <div className="p-4 sm:p-6 flex-1 flex flex-col">
           {post.categories && post.categories.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-4">
+            <div className="flex flex-wrap gap-2 mb-3">
               {post.categories.map((cat) => (
                 <span
                   key={cat.id}
-                  className="text-xs font-bold text-primary-foreground bg-primary/90 px-2.5 py-1 rounded-md uppercase tracking-wider shadow-sm group-hover:bg-primary transition-colors"
+                  className="text-[10px] sm:text-xs font-bold text-emerald-950 dark:text-emerald-100 bg-emerald-500/15 dark:bg-emerald-500/25 border border-emerald-500/30 px-2 py-0.5 rounded-md uppercase tracking-wider"
                 >
                   {cat.name}
                 </span>
@@ -87,19 +85,19 @@ export function PostCardItem({ post }: PostCardItemProps) {
             </div>
           )}
 
-          <h3 className="text-2xl font-bold mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-300">
+          <h3 className="text-lg sm:text-2xl font-bold mb-2 sm:mb-3 line-clamp-2 text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors duration-200">
             {post.title}
           </h3>
 
-          <p className="text-muted-foreground line-clamp-3 mb-6 flex-1 text-sm md:text-base leading-relaxed">
+          <p className="text-muted-foreground line-clamp-3 mb-4 sm:mb-6 flex-1 text-xs sm:text-sm leading-relaxed">
             {excerptText}
           </p>
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground font-medium pt-4 border-t border-border/50 mt-auto">
+          <div className="flex items-center justify-between text-xs sm:text-sm text-muted-foreground font-medium pt-3 sm:pt-4 border-t border-border/50 mt-auto">
             <span>{formattedDate}</span>
-            <span className="text-primary font-bold group-hover:translate-x-1 transition-transform duration-300 flex items-center gap-1">
+            <span className="text-emerald-600 dark:text-emerald-400 font-bold group-hover:translate-x-1 transition-transform duration-200 flex items-center gap-1">
               <span>Read more</span>
-              {isExternal ? <ExternalLink className="w-4 h-4 ml-0.5" /> : <span>&rarr;</span>}
+              <span>→</span>
             </span>
           </div>
         </div>

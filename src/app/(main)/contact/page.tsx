@@ -47,17 +47,17 @@ export default function ContactPage() {
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/20 blur-[150px] rounded-full -z-10" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-purple-500/20 blur-[150px] rounded-full -z-10" />
 
-      <div className="container mx-auto max-w-4xl px-4 py-24 relative z-10">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-4 bg-gradient-to-br from-foreground to-foreground/50 bg-clip-text text-transparent">
+      <div className="container mx-auto max-w-4xl px-4 py-10 sm:py-16 md:py-24 relative z-10">
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-3 sm:mb-4 bg-gradient-to-br from-foreground to-foreground/60 bg-clip-text text-transparent">
             Get in Touch
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base sm:text-xl text-muted-foreground max-w-2xl mx-auto">
             Have a question, partnership inquiry, or just want to say hi? Drop us a line below.
           </p>
         </div>
 
-        <div className="glass-card rounded-3xl border border-white/10 shadow-2xl backdrop-blur-xl bg-background/60 p-8 md:p-12 mx-auto max-w-2xl">
+        <div className="glass-card rounded-2xl sm:rounded-3xl border border-border/80 dark:border-white/10 shadow-xl backdrop-blur-xl bg-card/60 dark:bg-background/60 p-6 sm:p-10 md:p-12 mx-auto max-w-2xl">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-2">
