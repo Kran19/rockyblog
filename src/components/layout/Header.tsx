@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ThemeToggle, ThemeSegmented } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   TrendingUp,
@@ -98,10 +97,10 @@ export function Header() {
 
         {/* Action Controls & Mobile Hamburger */}
         <div className="flex items-center space-x-2 sm:space-x-3">
-          {/* Trade Now CTA (hidden on very small screens, visible on tablet/desktop) */}
+          {/* Trade Now CTA */}
           <Button
             asChild
-            className="hidden sm:inline-flex font-black bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 text-slate-950 border-0 hover:scale-105 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all duration-300 rounded-xl px-4 py-2 h-9 text-xs sm:text-sm"
+            className="font-black bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 text-slate-950 border-0 hover:scale-105 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all duration-300 rounded-xl px-3 sm:px-4 py-2 h-9 text-xs sm:text-sm"
           >
             <a
               href="https://rocky11.club/?refercode=SEO&register"
@@ -113,16 +112,6 @@ export function Header() {
               <span>TRADE NOW</span>
             </a>
           </Button>
-
-          {/* Desktop Theme Switcher */}
-          <div className="hidden sm:block">
-            <ThemeToggle />
-          </div>
-
-          {/* Mobile Quick Theme Toggle */}
-          <div className="sm:hidden">
-            <ThemeToggle />
-          </div>
 
           {/* Mobile Hamburger Toggle Button */}
           <Button
@@ -195,17 +184,8 @@ export function Header() {
               </div>
             </div>
 
-            {/* Dedicated Dark / Light / System Mode Selector */}
-            <div className="pt-2 border-t border-border/60 space-y-2">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-foreground">Theme Mode</span>
-                <span className="text-[11px] text-muted-foreground">Light / Dark / System</span>
-              </div>
-              <ThemeSegmented />
-            </div>
-
             {/* Mobile Big CTA Button */}
-            <div className="pt-2">
+            <div className="pt-4">
               <Button
                 asChild
                 className="w-full h-12 rounded-xl font-black bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 text-slate-950 text-base shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:brightness-105 transition-all"

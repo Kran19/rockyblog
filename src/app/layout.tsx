@@ -43,14 +43,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${outfit.variable} antialiased`}>
-      <body className={`${outfit.className} min-h-screen flex flex-col bg-background font-sans`}>
+    <html lang="en" suppressHydrationWarning className={`${outfit.variable} dark antialiased`}>
+      <body className={`${outfit.className} min-h-screen flex flex-col bg-background font-sans dark`}>
         <GoogleAnalytics />
         <MetaPixel />
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="dark"
+          forcedTheme="dark"
+          enableSystem={false}
         >
           {children}
           <Toaster />
