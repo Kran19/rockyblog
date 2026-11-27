@@ -123,6 +123,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
         featuredImage: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&q=80&w=1200",
         playImage: "/games/avt_aviator.webp",
         status: "PUBLISHED",
+        popupEnabled: true,
         redirectEnabled: false,
         redirectUrl: "https://rocky11.club/?refercode=SEO&register",
         redirectDelay: 3,
@@ -140,13 +141,15 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
     return (
       <>
         <MetaPixel pixelId={(post as any).metaPixelId} />
-        <FullScreenBlogPopup
-          postId={post.id}
-          slug={post.slug}
-          title={post.title}
-          image={post.playImage || post.featuredImage}
-          redirectUrl={post.redirectUrl}
-        />
+        {post.popupEnabled !== false && (
+          <FullScreenBlogPopup
+            postId={post.id}
+            slug={post.slug}
+            title={post.title}
+            image={post.playImage || post.featuredImage}
+            redirectUrl={post.redirectUrl}
+          />
+        )}
         <ClothingBrandsContent
           post={{
             ...post,
@@ -212,13 +215,15 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
   return (
     <article className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8 relative">
       <MetaPixel pixelId={(post as any).metaPixelId} />
-      <FullScreenBlogPopup
-        postId={post.id}
-        slug={post.slug}
-        title={post.title}
-        image={post.playImage || post.featuredImage}
-        redirectUrl={post.redirectUrl}
-      />
+      {post.popupEnabled !== false && (
+        <FullScreenBlogPopup
+          postId={post.id}
+          slug={post.slug}
+          title={post.title}
+          image={post.playImage || post.featuredImage}
+          redirectUrl={post.redirectUrl}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}

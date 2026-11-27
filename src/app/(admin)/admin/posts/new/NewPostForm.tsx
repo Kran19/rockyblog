@@ -17,6 +17,7 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
   const [content, setContent] = React.useState("")
   const [featuredImageUrl, setFeaturedImageUrl] = React.useState("")
   const [playImageUrl, setPlayImageUrl] = React.useState("")
+  const [popupEnabled, setPopupEnabled] = React.useState(true)
   
   const [formDataState, setFormDataState] = React.useState({
     title: "",
@@ -39,6 +40,7 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
         if (parsed.content) setContent(parsed.content)
         if (parsed.featuredImageUrl) setFeaturedImageUrl(parsed.featuredImageUrl)
         if (parsed.playImageUrl) setPlayImageUrl(parsed.playImageUrl)
+        if (typeof parsed.popupEnabled === "boolean") setPopupEnabled(parsed.popupEnabled)
         if (parsed.formDataState) setFormDataState(parsed.formDataState)
       } catch (e) {}
     }
@@ -51,11 +53,12 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
         content,
         featuredImageUrl,
         playImageUrl,
+        popupEnabled,
         formDataState
       }))
     }, 1000)
     return () => clearTimeout(timeout)
-  }, [content, featuredImageUrl, playImageUrl, formDataState])
+  }, [content, featuredImageUrl, playImageUrl, popupEnabled, formDataState])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormDataState(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -85,6 +88,7 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
         formData.set("content", content)
         formData.set("featuredImage", featuredImageUrl)
         formData.set("playImage", playImageUrl)
+        formData.set("popupEnabled", popupEnabled ? "true" : "false")
         startTransition(async () => {
           try {
             const res = await createPost(formData)
@@ -253,6 +257,80 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
                 </>
               ) : "Create Post"}
             </Button>
+          </div>
+
+          {/* Pop-up Image Modal Setting */}
+          <div className="bg-card p-6 rounded-2xl border border-border/50 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="font-bold text-xl text-foreground">Pop-up Modal</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Control whether the RockyBook pop-up modal image appears on this blog.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between p-4 rounded-xl bg-muted/40 border border-border/60">
+              <div className="space-y-1 pr-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-foreground">Pop-up Status</span>
+                  {popupEnabled ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      ON
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-muted text-muted-foreground border border-border">
+                      OFF
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {popupEnabled
+                    ? "Pop-up image modal is active and will show to visitors."
+                    : "Pop-up image modal is disabled for this blog post."}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPopupEnabled(!popupEnabled)}
+                aria-pressed={popupEnabled}
+                className={`relative inline-flex h-7 w-14 shrink-0 items-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  popupEnabled ? "bg-emerald-500" : "bg-slate-700"
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform ${
+                    popupEnabled ? "translate-x-8" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Thumbnail Preview for visual clarity */}
+            <div className="rounded-xl border border-border/50 bg-muted/20 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span className="font-medium">Pop-up Banner Preview</span>
+                <span className="text-[11px] text-amber-500 font-semibold">RockyBook Official</span>
+              </div>
+              <div className="relative h-28 rounded-lg overflow-hidden border border-border/40 bg-black flex items-center justify-center">
+                <img
+                  src="/images/popup/Mobile.webp"
+                  alt="Popup Preview"
+                  className={`h-full w-full object-contain transition-opacity duration-300 ${
+                    popupEnabled ? "opacity-100" : "opacity-30 grayscale"
+                  }`}
+                />
+                {!popupEnabled && (
+                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                    <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider bg-background/80 px-2.5 py-1 rounded-md border border-border">
+                      Pop-up Disabled
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="bg-card p-6 rounded-2xl border border-border/50 shadow-sm space-y-5">

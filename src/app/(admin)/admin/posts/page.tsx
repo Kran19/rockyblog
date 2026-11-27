@@ -96,6 +96,18 @@ export default async function AdminPostsPage({ searchParams }: { searchParams: P
                   </td>
                   <td className="px-4 py-3 font-medium">
                     <span className="line-clamp-2">{post.title}</span>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      {post.popupEnabled !== false ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Pop-up ON
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border">
+                          Pop-up OFF
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap

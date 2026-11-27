@@ -106,6 +106,7 @@ model Post {
   metaTitle       String?
   metaDescription String?
   focusKeyword    String?
+  popupEnabled    Boolean    @default(true)
   redirectEnabled Boolean    @default(false)
   redirectUrl     String?
   redirectDelay   Int        @default(3)
