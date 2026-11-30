@@ -37,7 +37,7 @@ export default async function Home() {
   }
 
   return (
-    <div className="flex flex-col w-full min-h-screen">
+    <div className="flex flex-col w-full min-h-screen overflow-x-clip">
       {/* Hero Section with 3D Cinematic Vibe */}
       <Hero />
 

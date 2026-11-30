@@ -17,7 +17,12 @@ export function Hero() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // Initialize Lenis for Smooth Scrolling
+    // Skip Lenis on touch/mobile devices so native scroll & pinch-zoom work cleanly
+    if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) {
+      return
+    }
+
+    // Initialize Lenis for Desktop Smooth Scrolling
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -28,13 +33,15 @@ export function Hero() {
       touchMultiplier: 2,
     })
 
+    let rafId = 0
     function raf(time: number) {
       lenis.raf(time)
-      requestAnimationFrame(raf)
+      rafId = requestAnimationFrame(raf)
     }
-    requestAnimationFrame(raf)
+    rafId = requestAnimationFrame(raf)
 
     return () => {
+      cancelAnimationFrame(rafId)
       lenis.destroy()
     }
   }, [])
@@ -42,7 +49,7 @@ export function Hero() {
   return (
     <section 
       ref={containerRef} 
-      className="relative w-full min-h-screen overflow-x-hidden bg-background dark:bg-[#06080D] flex flex-col justify-start gap-2 sm:gap-6 md:gap-8 transition-colors duration-300"
+      className="relative w-full min-h-screen overflow-x-clip bg-background dark:bg-[#06080D] flex flex-col justify-start gap-2 sm:gap-6 md:gap-8 transition-colors duration-300"
     >
       {/* Top Scrolling Financial Ticker */}
       <TradingTickerBar />

@@ -15,13 +15,14 @@ export function FloatingParticles() {
     let particles: { x: number; y: number; size: number; speedY: number; speedX: number; opacity: number }[] = []
 
     const resize = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
+      const parent = canvas.parentElement
+      canvas.width = parent ? parent.clientWidth : window.innerWidth
+      canvas.height = parent ? parent.clientHeight : window.innerHeight
     }
 
     const initParticles = () => {
       particles = []
-      const particleCount = Math.floor(window.innerWidth / 20)
+      const particleCount = Math.min(80, Math.floor(canvas.width / 20))
       for (let i = 0; i < particleCount; i++) {
         particles.push({
           x: Math.random() * canvas.width,
@@ -54,17 +55,19 @@ export function FloatingParticles() {
       animationFrameId = requestAnimationFrame(draw)
     }
 
-    window.addEventListener("resize", () => {
+    const handleResize = () => {
       resize()
       initParticles()
-    })
+    }
+
+    window.addEventListener("resize", handleResize)
 
     resize()
     initParticles()
     draw()
 
     return () => {
-      window.removeEventListener("resize", resize)
+      window.removeEventListener("resize", handleResize)
       cancelAnimationFrame(animationFrameId)
     }
   }, [])
@@ -72,7 +75,7 @@ export function FloatingParticles() {
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 z-0 pointer-events-none opacity-40 mix-blend-screen"
+      className="absolute inset-0 w-full h-full z-0 pointer-events-none opacity-40 mix-blend-screen"
     />
   )
 }

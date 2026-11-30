@@ -29,7 +29,7 @@ export function TradingTickerBar() {
   const displayItems = [...TICKER_DATA, ...TICKER_DATA, ...TICKER_DATA]
 
   return (
-    <div className="w-full bg-card/90 dark:bg-slate-950/90 border-y border-border/80 dark:border-emerald-500/20 py-2 sm:py-2.5 overflow-hidden relative z-20 backdrop-blur-md transition-colors">
+    <div className="w-full max-w-full bg-card/90 dark:bg-slate-950/90 border-y border-border/80 dark:border-emerald-500/20 py-2 sm:py-2.5 overflow-x-clip overflow-y-hidden relative z-20 backdrop-blur-md transition-colors">
       <div className="flex w-max animate-[ticker_35s_linear_infinite] hover:[animation-play-state:paused]">
         {displayItems.map((item, idx) => (
           <div

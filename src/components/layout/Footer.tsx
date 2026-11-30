@@ -5,7 +5,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
   
   return (
-    <footer className="border-t border-border/80 dark:border-emerald-500/20 bg-card/80 dark:bg-slate-950/80 mt-10 sm:mt-20 transition-colors duration-300">
+    <footer className="w-full overflow-x-clip border-t border-border/80 dark:border-emerald-500/20 bg-card/80 dark:bg-slate-950/80 mt-10 sm:mt-20 transition-colors duration-300">
       <div className="container mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-6 sm:mb-8">
           <div className="sm:col-span-2 space-y-4">

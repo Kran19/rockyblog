@@ -213,7 +213,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
   }
 
   return (
-    <article className="min-h-screen bg-background text-foreground py-12 px-4 sm:px-6 lg:px-8 relative">
+    <article className="min-h-screen w-full overflow-x-clip bg-background text-foreground py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative">
       <MetaPixel pixelId={(post as any).metaPixelId} />
       {post.popupEnabled !== false && (
         <FullScreenBlogPopup
@@ -301,7 +301,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
       </div>
 
       {/* Article Content Body */}
-      <main className="max-w-4xl mx-auto prose dark:prose-invert prose-emerald lg:prose-lg leading-relaxed text-foreground/90">
+      <main className="w-full min-w-0 max-w-4xl mx-auto prose dark:prose-invert prose-emerald lg:prose-lg leading-relaxed text-foreground/90 break-words">
         <div dangerouslySetInnerHTML={{ __html: post.content || "" }} />
       </main>
 

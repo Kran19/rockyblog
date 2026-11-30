@@ -9,7 +9,7 @@ export default function MainLayout({
   return (
     <>
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full min-w-0 overflow-x-clip">{children}</main>
       <Footer />
     </>
   );
