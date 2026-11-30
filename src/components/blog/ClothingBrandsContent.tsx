@@ -141,16 +141,23 @@ export function ClothingBrandsContent({ post }: ClothingBrandsContentProps) {
         </div>
       </header>
 
-      {/* Featured Banner */}
-      <div className="max-w-5xl mx-auto mb-12 relative h-[380px] sm:h-[500px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
+      {/* Featured Banner - Responsive on Mobile & Desktop with Zero Cropping */}
+      <div className="max-w-5xl mx-auto mb-12 relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-950 flex items-center justify-center">
+        {post.featuredImage && (
+          <div
+            className="absolute inset-0 bg-cover bg-center blur-2xl opacity-30 scale-125 pointer-events-none"
+            style={{ backgroundImage: `url("${post.featuredImage}")` }}
+          />
+        )}
         <Image
           src={post.featuredImage || "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1200"}
           alt={post.title}
           fill
           priority
-          className="object-cover hover:scale-105 transition-transform duration-700"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1024px"
+          className="object-contain z-10 hover:scale-[1.02] transition-transform duration-700"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent z-20 pointer-events-none" />
       </div>
 
       {/* Primary CTA Banner (Top) */}

@@ -270,12 +270,12 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
         </div>
       </header>
 
-      {/* Featured Banner with Fallback & Proportional Mobile Responsiveness (Zero Cropping) */}
-      <div className="max-w-4xl mx-auto mb-8 relative w-full aspect-video sm:max-h-[460px] rounded-2xl overflow-hidden border border-border/50 shadow-xl bg-slate-950 flex items-center justify-center">
+      {/* Featured Banner with Fallback & Full Mobile + Desktop Responsiveness (Zero Cropping) */}
+      <div className="max-w-4xl mx-auto mb-8 relative w-full aspect-video rounded-2xl overflow-hidden border border-border/50 shadow-xl bg-slate-950 flex items-center justify-center">
         {post.featuredImage && (
-          <div 
-            className="absolute inset-0 bg-cover bg-center blur-2xl opacity-25 scale-125 pointer-events-none"
-            style={{ backgroundImage: `url(${post.featuredImage})` }}
+          <div
+            className="absolute inset-0 bg-cover bg-center blur-2xl opacity-30 scale-125 pointer-events-none"
+            style={{ backgroundImage: `url("${post.featuredImage}")` }}
           />
         )}
         <SafeImage
@@ -284,7 +284,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
           alt={post.featuredImageAlt || post.title}
           fill
           priority
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1000px"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 896px"
           className="object-contain z-10 w-full h-full"
         />
       </div>

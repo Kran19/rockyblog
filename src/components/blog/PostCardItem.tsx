@@ -57,16 +57,15 @@ export function PostCardItem({ post }: PostCardItemProps) {
         {/* Glow effect */}
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-        {/* Featured Image - 100% Responsive with Zero Cropping (16:9 Native Ratio) */}
+        {/* Featured Image - 100% Responsive on Mobile & Desktop with Zero Cropping */}
         <div className="w-full aspect-video overflow-hidden bg-slate-950 relative flex items-center justify-center">
-          {/* Ambient blurred backdrop so any image shape fills the frame with zero cut */}
+          {/* Ambient blurred backdrop so any non-16:9 image fills the frame cleanly with zero cut */}
           {post.featuredImage && (
-            <div 
-              className="absolute inset-0 bg-cover bg-center blur-xl opacity-30 scale-125 pointer-events-none"
-              style={{ backgroundImage: `url(${post.featuredImage})` }}
+            <div
+              className="absolute inset-0 bg-cover bg-center blur-xl opacity-35 scale-125 pointer-events-none"
+              style={{ backgroundImage: `url("${post.featuredImage}")` }}
             />
           )}
-          <div className="absolute inset-0 bg-black/15 dark:bg-black/30 group-hover:bg-transparent transition-colors duration-300 z-10 pointer-events-none" />
           <SafeImage
             src={post.featuredImage}
             alt={post.featuredImageAlt || post.title}
@@ -75,6 +74,7 @@ export function PostCardItem({ post }: PostCardItemProps) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-contain z-10 w-full h-full transition-transform duration-500 group-hover:scale-[1.02]"
           />
+          <div className="absolute inset-0 bg-black/5 dark:bg-black/15 group-hover:bg-transparent transition-colors duration-300 z-20 pointer-events-none" />
         </div>
 
         {/* Content Body */}

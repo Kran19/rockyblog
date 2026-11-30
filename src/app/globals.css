@@ -166,6 +166,15 @@
   overflow: hidden;
 }
 
+@media (max-width: 640px) {
+  .prose figure {
+    float: none !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
 .prose figure.align-center,
 .prose figure[data-align="center"] {
   display: flex !important;
