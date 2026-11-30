@@ -57,8 +57,8 @@ export function PostCardItem({ post }: PostCardItemProps) {
         {/* Glow effect */}
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-        {/* Featured Image - 100% Responsive with Zero Cropping */}
-        <div className="w-full aspect-[16/10] sm:aspect-video overflow-hidden bg-slate-950/90 relative flex items-center justify-center">
+        {/* Featured Image - 100% Responsive with Zero Cropping (16:9 Native Ratio) */}
+        <div className="w-full aspect-video overflow-hidden bg-slate-950 relative flex items-center justify-center">
           {/* Ambient blurred backdrop so any image shape fills the frame with zero cut */}
           {post.featuredImage && (
             <div 
@@ -73,7 +73,7 @@ export function PostCardItem({ post }: PostCardItemProps) {
             fallbackText={post.title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-contain z-10 p-1 sm:p-2 transition-transform duration-500 group-hover:scale-105"
+            className="object-contain z-10 w-full h-full transition-transform duration-500 group-hover:scale-[1.02]"
           />
         </div>
 

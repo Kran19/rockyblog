@@ -34,7 +34,7 @@ export function PlayNowBanner({ postId, slug, title, image, redirectUrl }: PlayN
 
       <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6">
         {/* Thumbnail Preview (Zero Cropping) */}
-        <div className="relative w-full md:w-48 aspect-[16/10] sm:aspect-video md:aspect-auto md:h-36 rounded-xl sm:rounded-2xl overflow-hidden border border-emerald-500/40 shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-500 bg-slate-950 flex items-center justify-center">
+        <div className="relative w-full md:w-48 aspect-video md:aspect-auto md:h-36 rounded-xl sm:rounded-2xl overflow-hidden border border-emerald-500/40 shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-500 bg-slate-950 flex items-center justify-center">
           {image && (
             <div 
               className="absolute inset-0 bg-cover bg-center blur-lg opacity-30 scale-125 pointer-events-none"
