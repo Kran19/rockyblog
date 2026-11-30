@@ -220,7 +220,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
           postId={post.id}
           slug={post.slug}
           title={post.title}
-          image={post.playImage || post.featuredImage}
+          image={post.playImage}
           redirectUrl={post.redirectUrl}
         />
       )}
@@ -254,7 +254,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
           </span>
         )}
 
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-6 leading-tight">
+        <h1 className="text-2xl xs:text-3xl sm:text-5xl font-extrabold tracking-tight mb-4 sm:mb-6 leading-tight">
           {post.title}
         </h1>
 
@@ -270,15 +270,15 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
         </div>
       </header>
 
-      {/* Featured Banner with Fallback & CLS Fix */}
-      <div className="max-w-4xl mx-auto mb-8 relative h-[350px] sm:h-[450px] rounded-2xl overflow-hidden border border-border/50 shadow-xl bg-muted">
+      {/* Featured Banner with Fallback & Proportional Mobile Responsiveness */}
+      <div className="max-w-4xl mx-auto mb-8 relative w-full aspect-[16/10] sm:aspect-video sm:max-h-[460px] rounded-2xl overflow-hidden border border-border/50 shadow-xl bg-muted">
         <SafeImage
           src={post.featuredImage}
           fallbackSrc="/images/default-blog-banner.svg"
           alt={post.featuredImageAlt || post.title}
           fill
           priority
-          sizes="(max-width: 768px) 100vw, 1000px"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1000px"
           className="object-cover"
         />
       </div>

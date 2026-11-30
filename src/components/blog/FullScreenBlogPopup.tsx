@@ -96,7 +96,7 @@ export function FullScreenBlogPopup({
 
       {/* Main Responsive Pop-Up Modal Card */}
       <div
-        className="w-full max-w-[340px] xs:max-w-[380px] sm:max-w-[480px] md:max-w-xl lg:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] bg-gradient-to-b from-slate-950 via-black to-slate-950 border border-amber-400/40 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(234,179,8,0.35)] relative overflow-hidden flex flex-col animate-in zoom-in-95 duration-300 text-white group cursor-pointer"
+        className="w-[94vw] xs:w-[92vw] sm:w-full max-w-[420px] sm:max-w-[500px] md:max-w-xl lg:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] bg-gradient-to-b from-slate-950 via-black to-slate-950 border border-amber-400/40 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(234,179,8,0.35)] relative overflow-hidden flex flex-col animate-in zoom-in-95 duration-300 text-white group cursor-pointer"
         onClick={() => handlePlayNow("Popup CTA: Popup Card Click")}
       >
         {/* Close Icon Button (Prominent & Mobile Touch Friendly) */}
@@ -107,7 +107,7 @@ export function FullScreenBlogPopup({
           }}
           type="button"
           aria-label="Close pop-up"
-          className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-50 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/85 hover:bg-black/95 border border-white/30 hover:border-amber-400 text-white flex items-center justify-center backdrop-blur-md shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400"
+          className="absolute top-2 right-2 xs:top-2.5 xs:right-2.5 sm:top-3.5 sm:right-3.5 z-50 w-8 h-8 xs:w-9 xs:h-9 sm:w-10 sm:h-10 rounded-full bg-black/85 hover:bg-black/95 border border-white/30 hover:border-amber-400 text-white flex items-center justify-center backdrop-blur-md shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400"
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </button>
@@ -118,14 +118,14 @@ export function FullScreenBlogPopup({
             e.stopPropagation()
             handlePlayNow("Popup CTA: Banner Image")
           }}
-          className="relative flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center bg-black cursor-pointer select-none"
+          className="relative flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center bg-black cursor-pointer select-none p-1 xs:p-2 sm:p-0"
         >
           <picture className="w-full h-full flex items-center justify-center">
             {image ? (
               <img
                 src={image}
                 alt={title || "RockyBook - Play More Win Bigger"}
-                className="w-auto h-auto max-w-full max-h-[52dvh] xs:max-h-[55dvh] sm:max-h-[60vh] md:max-h-[64vh] object-contain mx-auto transition-transform duration-500 hover:scale-[1.01]"
+                className="w-full h-auto max-w-full max-h-[50dvh] xs:max-h-[54dvh] sm:max-h-[60vh] md:max-h-[64vh] object-contain mx-auto transition-transform duration-500 hover:scale-[1.01]"
                 loading="eager"
               />
             ) : (
@@ -136,7 +136,7 @@ export function FullScreenBlogPopup({
                 <img
                   src="/images/popup/Mobile.webp"
                   alt={title || "RockyBook - Play More Win Bigger"}
-                  className="w-auto h-auto max-w-full max-h-[52dvh] xs:max-h-[55dvh] sm:max-h-[60vh] md:max-h-[64vh] object-contain mx-auto transition-transform duration-500 hover:scale-[1.01]"
+                  className="w-full h-auto max-w-full max-h-[50dvh] xs:max-h-[54dvh] sm:max-h-[60vh] md:max-h-[64vh] object-contain mx-auto transition-transform duration-500 hover:scale-[1.01]"
                   loading="eager"
                 />
               </>

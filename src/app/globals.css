@@ -101,6 +101,21 @@
     position: relative;
     -webkit-tap-highlight-color: transparent;
   }
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    max-width: 100%;
+    height: auto;
+  }
+  picture {
+    display: inline-block;
+    max-width: 100%;
+  }
 }
 
 /* Optimized Typography & Paragraph Spacing Rules */
@@ -134,6 +149,22 @@
 }
 
 /* Figure and Image Alignment rules for Blog Content */
+.prose img,
+.prose figure img,
+.prose picture img {
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 0.75rem;
+  margin-left: auto;
+  margin-right: auto;
+  display: block;
+}
+
+.prose figure {
+  max-width: 100% !important;
+  overflow: hidden;
+}
+
 .prose figure.align-center,
 .prose figure[data-align="center"] {
   display: flex !important;
