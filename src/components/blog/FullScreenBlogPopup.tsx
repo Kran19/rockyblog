@@ -112,7 +112,7 @@ export function FullScreenBlogPopup({
           <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </button>
 
-        {/* Responsive Image Container (adaptive aspect ratio without overflow) */}
+        {/* Responsive Image Container (adaptive aspect ratio without overflow & zero cut) */}
         <div
           onClick={(e) => {
             e.stopPropagation()
@@ -125,7 +125,7 @@ export function FullScreenBlogPopup({
               <img
                 src={image}
                 alt={title || "RockyBook - Play More Win Bigger"}
-                className="w-full h-auto max-w-full max-h-[50dvh] xs:max-h-[54dvh] sm:max-h-[60vh] md:max-h-[64vh] object-contain mx-auto transition-transform duration-500 hover:scale-[1.01]"
+                className="max-w-full max-h-[50dvh] xs:max-h-[54dvh] sm:max-h-[60vh] md:max-h-[64vh] w-auto h-auto object-contain mx-auto transition-transform duration-500 hover:scale-[1.01]"
                 loading="eager"
               />
             ) : (
@@ -136,7 +136,7 @@ export function FullScreenBlogPopup({
                 <img
                   src="/images/popup/Mobile.webp"
                   alt={title || "RockyBook - Play More Win Bigger"}
-                  className="w-full h-auto max-w-full max-h-[50dvh] xs:max-h-[54dvh] sm:max-h-[60vh] md:max-h-[64vh] object-contain mx-auto transition-transform duration-500 hover:scale-[1.01]"
+                  className="max-w-full max-h-[50dvh] xs:max-h-[54dvh] sm:max-h-[60vh] md:max-h-[64vh] w-auto h-auto object-contain mx-auto transition-transform duration-500 hover:scale-[1.01]"
                   loading="eager"
                 />
               </>

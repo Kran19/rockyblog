@@ -57,16 +57,23 @@ export function PostCardItem({ post }: PostCardItemProps) {
         {/* Glow effect */}
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-        {/* Featured Image */}
-        <div className="w-full aspect-[16/10] sm:aspect-video overflow-hidden bg-muted relative">
-          <div className="absolute inset-0 bg-black/10 dark:bg-black/30 group-hover:bg-transparent transition-colors duration-300 z-10" />
+        {/* Featured Image - 100% Responsive with Zero Cropping */}
+        <div className="w-full aspect-[16/10] sm:aspect-video overflow-hidden bg-slate-950/90 relative flex items-center justify-center">
+          {/* Ambient blurred backdrop so any image shape fills the frame with zero cut */}
+          {post.featuredImage && (
+            <div 
+              className="absolute inset-0 bg-cover bg-center blur-xl opacity-30 scale-125 pointer-events-none"
+              style={{ backgroundImage: `url(${post.featuredImage})` }}
+            />
+          )}
+          <div className="absolute inset-0 bg-black/15 dark:bg-black/30 group-hover:bg-transparent transition-colors duration-300 z-10 pointer-events-none" />
           <SafeImage
             src={post.featuredImage}
             alt={post.featuredImageAlt || post.title}
             fallbackText={post.title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-contain z-10 p-1 sm:p-2 transition-transform duration-500 group-hover:scale-105"
           />
         </div>
 

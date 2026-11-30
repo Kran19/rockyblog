@@ -148,12 +148,13 @@
   padding: 0 !important;
 }
 
-/* Figure and Image Alignment rules for Blog Content */
+/* Figure and Image Alignment rules for Blog Content (Zero Cropping) */
 .prose img,
 .prose figure img,
 .prose picture img {
   max-width: 100% !important;
   height: auto !important;
+  object-fit: contain !important;
   border-radius: 0.75rem;
   margin-left: auto;
   margin-right: auto;

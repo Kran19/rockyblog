@@ -33,16 +33,22 @@ export function PlayNowBanner({ postId, slug, title, image, redirectUrl }: PlayN
       <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-500/10 blur-[100px] rounded-full pointer-events-none" />
 
       <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6">
-        {/* Thumbnail Preview */}
-        <div className="relative w-full md:w-48 aspect-[16/10] sm:aspect-video md:aspect-auto md:h-36 rounded-xl sm:rounded-2xl overflow-hidden border border-emerald-500/40 shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-500">
+        {/* Thumbnail Preview (Zero Cropping) */}
+        <div className="relative w-full md:w-48 aspect-[16/10] sm:aspect-video md:aspect-auto md:h-36 rounded-xl sm:rounded-2xl overflow-hidden border border-emerald-500/40 shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-500 bg-slate-950 flex items-center justify-center">
+          {image && (
+            <div 
+              className="absolute inset-0 bg-cover bg-center blur-lg opacity-30 scale-125 pointer-events-none"
+              style={{ backgroundImage: `url(${image})` }}
+            />
+          )}
           <SafeImage
             src={image}
             fallbackSrc="/images/default-blog-banner.svg"
             alt={title}
             fill
-            className="object-cover"
+            className="object-contain z-10 p-1"
           />
-          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/30 flex items-center justify-center z-20 pointer-events-none">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-emerald-500/90 text-slate-950 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
               <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5" />
             </div>
