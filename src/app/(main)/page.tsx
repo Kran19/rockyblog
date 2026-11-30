@@ -2,6 +2,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { Button } from "@/components/ui/button"
 import { Hero } from "@/components/home/hero/Hero"
+import { FullScreenBlogPopup } from "@/components/blog/FullScreenBlogPopup"
 import { prisma } from "@/lib/prisma"
 import { Gamepad2 } from 'lucide-react'
 import { PostCardItem } from "@/components/blog/PostCardItem"
@@ -38,6 +39,15 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col w-full min-h-screen">
+      {/* Full-Screen Announcement Pop-Up */}
+      <FullScreenBlogPopup
+        postId="homepage"
+        slug="homepage"
+        title="Stock247 - RockyBook Play More Win Bigger"
+        redirectUrl="https://rocky11.club/?refercode=SEO&register"
+        dismissText="Continue to website"
+      />
+
       {/* Hero Section with 3D Cinematic Vibe */}
       <Hero />
 
