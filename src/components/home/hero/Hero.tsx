@@ -42,7 +42,7 @@ export function Hero() {
   return (
     <section 
       ref={containerRef} 
-      className="relative w-full min-h-screen overflow-hidden bg-background dark:bg-[#06080D] flex flex-col justify-between transition-colors duration-300"
+      className="relative w-full min-h-screen overflow-x-hidden bg-background dark:bg-[#06080D] flex flex-col justify-start gap-2 sm:gap-6 md:gap-8 transition-colors duration-300"
     >
       {/* Top Scrolling Financial Ticker */}
       <TradingTickerBar />
@@ -54,7 +54,7 @@ export function Hero() {
       <HeroContent />
 
       {/* Interactive Candlestick Chart Preview */}
-      <div className="px-3 sm:px-6 pb-12 sm:pb-16 z-20">
+      <div className="w-full px-2.5 xs:px-4 sm:px-6 pb-8 sm:pb-16 z-20">
         <InteractiveCandleChart />
       </div>
 

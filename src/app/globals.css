@@ -89,11 +89,17 @@
   * {
     @apply border-border outline-ring/50 transition-colors duration-300;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: hidden;
+    max-width: 100vw;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 

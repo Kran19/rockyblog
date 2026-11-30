@@ -71,13 +71,13 @@ export function PostCardItem({ post }: PostCardItemProps) {
         </div>
 
         {/* Content Body */}
-        <div className="p-4 sm:p-6 flex-1 flex flex-col">
+        <div className="p-3.5 sm:p-6 flex-1 flex flex-col">
           {post.categories && post.categories.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-3">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-2 sm:mb-3">
               {post.categories.map((cat) => (
                 <span
                   key={cat.id}
-                  className="text-[10px] sm:text-xs font-bold text-emerald-950 dark:text-emerald-100 bg-emerald-500/15 dark:bg-emerald-500/25 border border-emerald-500/30 px-2 py-0.5 rounded-md uppercase tracking-wider"
+                  className="text-[9px] sm:text-xs font-bold text-emerald-950 dark:text-emerald-100 bg-emerald-500/15 dark:bg-emerald-500/25 border border-emerald-500/30 px-2 py-0.5 rounded-md uppercase tracking-wider"
                 >
                   {cat.name}
                 </span>
@@ -85,11 +85,11 @@ export function PostCardItem({ post }: PostCardItemProps) {
             </div>
           )}
 
-          <h3 className="text-lg sm:text-2xl font-bold mb-2 sm:mb-3 line-clamp-2 text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors duration-200">
+          <h3 className="text-base sm:text-2xl font-bold mb-1.5 sm:mb-3 line-clamp-2 text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors duration-200">
             {post.title}
           </h3>
 
-          <p className="text-muted-foreground line-clamp-3 mb-4 sm:mb-6 flex-1 text-xs sm:text-sm leading-relaxed">
+          <p className="text-muted-foreground line-clamp-2 sm:line-clamp-3 mb-3 sm:mb-6 flex-1 text-xs sm:text-sm leading-relaxed">
             {excerptText}
           </p>
 

@@ -27,7 +27,7 @@ export function InteractiveCandleChart() {
   ]
 
   return (
-    <div className="relative w-full max-w-4xl mx-auto rounded-2xl sm:rounded-3xl bg-card/95 dark:bg-slate-950/90 border border-border/80 dark:border-emerald-500/30 p-4 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.06)] dark:shadow-[0_20px_50px_rgba(16,185,129,0.2)] backdrop-blur-xl overflow-hidden group transition-colors">
+    <div className="relative w-full max-w-4xl mx-auto rounded-2xl sm:rounded-3xl bg-card/95 dark:bg-slate-950/90 border border-border/80 dark:border-emerald-500/30 p-3 xs:p-4 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.06)] dark:shadow-[0_20px_50px_rgba(16,185,129,0.2)] backdrop-blur-xl overflow-hidden group transition-colors">
       {/* Background Holographic Grid Lines */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-[size:2rem_2rem] opacity-[0.04] dark:opacity-40 text-foreground pointer-events-none" />
 
@@ -36,26 +36,26 @@ export function InteractiveCandleChart() {
       <div className="absolute -bottom-20 -left-20 w-60 sm:w-80 h-60 sm:h-80 bg-cyan-500/10 dark:bg-cyan-500/20 blur-[100px] sm:blur-[120px] rounded-full pointer-events-none" />
 
       {/* Header Stat Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-border/70 dark:border-slate-800/80">
-        <div className="flex items-center space-x-3">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/30 dark:border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-sm shrink-0">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 pb-3 sm:pb-6 border-b border-border/70 dark:border-slate-800/80">
+        <div className="flex items-center space-x-2.5 sm:space-x-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/30 dark:border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-sm shrink-0">
             <Activity className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-xs sm:text-sm font-black text-foreground tracking-wide">STOCK247 / MARKET TELEMETRY</span>
+              <span className="text-[11px] xs:text-xs sm:text-sm font-black text-foreground tracking-wide truncate">STOCK247 / MARKET TELEMETRY</span>
               <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping shrink-0" />
             </div>
-            <p className="text-[11px] sm:text-xs text-muted-foreground font-semibold">Live Algorithmic Flow &amp; Signal Matrix</p>
+            <p className="text-[10px] xs:text-[11px] sm:text-xs text-muted-foreground font-semibold">Live Algorithmic Flow &amp; Signal Matrix</p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 sm:space-x-3 text-[10px] sm:text-xs">
-          <div className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-muted/80 dark:bg-slate-900 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center space-x-1 sm:space-x-1.5">
+        <div className="flex items-center space-x-1.5 sm:space-x-3 text-[9px] xs:text-[10px] sm:text-xs">
+          <div className="px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-muted/80 dark:bg-slate-900 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center space-x-1 sm:space-x-1.5 shrink-0">
             <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
             <span>ACCURACY 99.4%</span>
           </div>
-          <div className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-muted/80 dark:bg-slate-900 border border-border/80 dark:border-slate-700 text-muted-foreground dark:text-slate-300 font-extrabold flex items-center space-x-1 sm:space-x-1.5">
+          <div className="px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-muted/80 dark:bg-slate-900 border border-border/80 dark:border-slate-700 text-muted-foreground dark:text-slate-300 font-extrabold flex items-center space-x-1 sm:space-x-1.5 shrink-0">
             <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-500 dark:text-cyan-400" />
             <span>PROVABLY FAIR</span>
           </div>
@@ -63,11 +63,11 @@ export function InteractiveCandleChart() {
       </div>
 
       {/* Candlestick Visualization Area */}
-      <div className="relative z-10 my-4 sm:my-8 h-44 sm:h-56 flex items-end justify-between px-1 xs:px-3 sm:px-12 border-b border-border/70 dark:border-slate-800/80 pb-2">
+      <div className="relative z-10 my-3 sm:my-8 h-40 sm:h-56 flex items-end justify-between px-0.5 xs:px-2 sm:px-12 border-b border-border/70 dark:border-slate-800/80 pb-2">
         {/* Dynamic Horizontal Laser Line */}
-        <div className="absolute top-1/3 left-0 w-full border-t border-dashed border-emerald-500/40 flex justify-between items-center px-2 sm:px-4 text-[9px] sm:text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
-          <span className="bg-card dark:bg-slate-900/90 px-1.5 py-0.5 rounded border border-emerald-500/40 shadow-sm">BREAKOUT TARGET $585.00</span>
-          <span className="bg-emerald-500 text-slate-950 font-bold px-1.5 py-0.5 rounded animate-pulse">+320.5%</span>
+        <div className="absolute top-1/3 left-0 w-full border-t border-dashed border-emerald-500/40 flex justify-between items-center px-1.5 sm:px-4 text-[8px] xs:text-[9px] sm:text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+          <span className="bg-card dark:bg-slate-900/90 px-1 xs:px-1.5 py-0.5 rounded border border-emerald-500/40 shadow-sm truncate max-w-[170px] xs:max-w-none">BREAKOUT TARGET $585.00</span>
+          <span className="bg-emerald-500 text-slate-950 font-bold px-1 xs:px-1.5 py-0.5 rounded animate-pulse shrink-0">+320.5%</span>
         </div>
 
         {candles.map((candle, index) => (
@@ -80,7 +80,7 @@ export function InteractiveCandleChart() {
               initial={{ scaleY: 0 }}
               animate={{ scaleY: 1 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className={`w-3.5 xs:w-5 sm:w-8 md:w-10 ${candle.height} ${candle.color} rounded-xs sm:rounded-sm relative z-10 shadow-md group-hover/candle:brightness-125 transition-all`}
+              className={`w-3 xs:w-4 sm:w-8 md:w-10 ${candle.height} ${candle.color} rounded-xs sm:rounded-sm relative z-10 shadow-md group-hover/candle:brightness-125 transition-all`}
             />
 
             {/* Hover Tooltip */}
@@ -92,16 +92,17 @@ export function InteractiveCandleChart() {
       </div>
 
       {/* Footer Metrics Row */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between text-[11px] sm:text-xs text-muted-foreground pt-1 sm:pt-2 gap-2 sm:gap-4">
-        <div className="flex items-center space-x-2 sm:space-x-4">
+      <div className="relative z-10 flex flex-col xs:flex-row items-start xs:items-center justify-between text-[10px] xs:text-[11px] sm:text-xs text-muted-foreground pt-1 sm:pt-2 gap-1.5 sm:gap-4">
+        <div className="flex items-center space-x-1.5 sm:space-x-4">
           <span className="flex items-center space-x-1 font-mono text-emerald-600 dark:text-emerald-400 font-bold">
             <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>BULLISH MOMENTUM ACTIVE</span>
           </span>
         </div>
-        <div className="flex items-center space-x-1.5 sm:space-x-2 font-mono text-[10px] sm:text-[11px] text-muted-foreground">
-          <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-500 dark:text-emerald-400" />
-          <span>256-BIT ENCRYPTED TELEMETRY STREAM</span>
+        <div className="flex items-center space-x-1 sm:space-x-2 font-mono text-[9px] xs:text-[10px] sm:text-[11px] text-muted-foreground">
+          <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" />
+          <span className="hidden xs:inline">256-BIT ENCRYPTED TELEMETRY STREAM</span>
+          <span className="xs:hidden">256-BIT ENCRYPTED</span>
         </div>
       </div>
     </div>
