@@ -25,14 +25,20 @@ interface RichTextEditorProps {
   onImageClick?: () => void
 }
 
-const rgbToHex = (color: string) => {
-  if (!color) return '#000000';
-  if (color.startsWith('#')) return color;
-  const match = color.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-  if (!match) return '#000000';
-  const r = parseInt(match[1]).toString(16).padStart(2, '0');
-  const g = parseInt(match[2]).toString(16).padStart(2, '0');
-  const b = parseInt(match[3]).toString(16).padStart(2, '0');
+const rgbToHex = (color?: string) => {
+  if (!color) return '#ffffff';
+  const trimmed = color.trim();
+  if (trimmed.startsWith('#')) {
+    if (trimmed.length === 4) {
+      return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`;
+    }
+    return trimmed.length === 7 ? trimmed : '#ffffff';
+  }
+  const match = trimmed.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!match) return '#ffffff';
+  const r = parseInt(match[1], 10).toString(16).padStart(2, '0');
+  const g = parseInt(match[2], 10).toString(16).padStart(2, '0');
+  const b = parseInt(match[3], 10).toString(16).padStart(2, '0');
   return `#${r}${g}${b}`;
 };
 
@@ -270,8 +276,8 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
           type="color"
           onInput={(event) => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
           value={rgbToHex(editor.getAttributes('textStyle').color)}
-          className="w-6 h-6 p-0 border-0 rounded cursor-pointer shrink-0"
-          title="Text Color"
+          className="w-6 h-6 p-0 border border-border/80 rounded cursor-pointer shrink-0 bg-transparent"
+          title="Text Color (Default: White)"
         />
         <Button
           type="button"
@@ -409,7 +415,7 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
     content,
     editorProps: {
       attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl dark:prose-invert focus:outline-none min-h-[500px] p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
+        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl dark:prose-invert text-white prose-headings:text-white prose-p:text-white prose-strong:text-white prose-li:text-white focus:outline-none min-h-[500px] p-4 sm:p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
       },
       handlePaste: (view, event) => {
         // Allow default behavior for images/files
@@ -638,8 +644,8 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
               type="color"
               onInput={(event) => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
               value={rgbToHex(editor.getAttributes('textStyle').color)}
-              className="w-6 h-6 p-0 border-0 rounded cursor-pointer shrink-0"
-              title="Text Color"
+              className="w-6 h-6 p-0 border border-border/80 rounded cursor-pointer shrink-0 bg-transparent"
+              title="Text Color (Default: White)"
             />
           </div>
 
