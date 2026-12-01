@@ -68,7 +68,7 @@ export function Footer() {
         <div className="pt-6 sm:pt-8 border-t border-border/50 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-muted-foreground text-center md:text-left">
           <p>© {currentYear} Stock247 (stock-247.com). All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <span>Powered by Next.js &amp; Stock247 Architecture</span>
+            <span>Powered by Stock247</span>
           </div>
         </div>
       </div>
