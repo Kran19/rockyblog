@@ -15,7 +15,7 @@ import { TableRow } from '@tiptap/extension-table-row'
 import { TableCell } from '@tiptap/extension-table-cell'
 import { TableHeader } from '@tiptap/extension-table-header'
 import { Button } from '@/components/ui/button'
-import { Bold, Italic, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, Pilcrow, ImageIcon, List, ListOrdered, Quote, Undo, Redo, Link as LinkIcon, Unlink, Highlighter, Type, AlignLeft, AlignCenter, AlignRight, Check, ArrowUp } from 'lucide-react'
+import { Bold, Italic, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, Pilcrow, ImageIcon, List, ListOrdered, Quote, Undo, Redo, Link as LinkIcon, Unlink, Highlighter, Type, AlignLeft, AlignCenter, AlignRight, AlignJustify, Check, ArrowUp } from 'lucide-react'
 import { MediaLibraryModal } from './MediaLibraryModal'
 import { InlineHeading } from './InlineHeading'
 
@@ -124,6 +124,22 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         title="Align Right"
       >
         <AlignRight className="h-4 w-4" />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          if (editor.isActive('customImage')) {
+            editor.chain().focus().updateAttributes('customImage', { textAlign: 'center', float: 'none' }).run()
+          } else {
+            editor.chain().focus().setTextAlign('justify').run()
+          }
+        }}
+        className={editor.isActive({ textAlign: 'justify' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        title="Justify Text"
+      >
+        <AlignJustify className="h-4 w-4" />
       </Button>
       
       <div className="w-px h-6 bg-border mx-1" />
@@ -359,6 +375,7 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
       Color,
       TextAlign.configure({
         types: ['heading', 'paragraph', 'inlineHeading', 'customImage'],
+        alignments: ['left', 'center', 'right', 'justify'],
       }),
       Highlight.configure({ multicolor: true }),
       Table.configure({
@@ -602,6 +619,16 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
             title="Align Right"
           >
             <AlignRight className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => editor.chain().focus().setTextAlign('justify').run()}
+            className={editor.isActive({ textAlign: 'justify' }) ? 'bg-muted text-primary' : 'hover:bg-muted/80'}
+            title="Justify Text"
+          >
+            <AlignJustify className="h-4 w-4" />
           </Button>
 
           <div className="w-px h-6 bg-border mx-1" />
