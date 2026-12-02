@@ -51,6 +51,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${outfit.variable} dark antialiased`}>
+      <head>
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=G-8PRK6YRTHS"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `,
+          }}
+        />
+      </head>
       <body className={`${outfit.className} min-h-screen flex flex-col bg-background font-sans dark`}>
         <GoogleAnalytics />
         <MetaPixel />
