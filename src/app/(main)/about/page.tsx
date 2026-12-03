@@ -2,6 +2,13 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Target, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
 import { getCanonicalUrl } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  buildAboutPageSchema,
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+} from '@/lib/seo/schema';
 
 export const metadata: Metadata = {
   title: 'About Stock247 - Real-Time Market Intelligence & Signals',
@@ -17,8 +24,25 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'About Us', path: '/about' },
+  ]);
+
+  const aboutPageSchema = buildSchemaGraph([
+    buildOrganizationSchema(),
+    buildAboutPageSchema({
+      name: 'About Stock247',
+      description:
+        'Learn more about Stock247 and our mission for real-time market telemetry, options trading analysis, and disciplined market strategy.',
+      breadcrumbId: breadcrumbSchema?.['@id'],
+    }),
+    breadcrumbSchema,
+  ]);
+
   return (
     <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24">
+      <JsonLd data={aboutPageSchema} />
       <div className="text-center mb-12 sm:mb-16 animate-in fade-in slide-in-from-bottom-8 duration-700">
         <h1 className="text-3xl sm:text-4xl md:text-6xl font-black tracking-tight mb-4 sm:mb-6 bg-clip-text text-transparent bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-400">
           Precision Trading &amp; Market Signals

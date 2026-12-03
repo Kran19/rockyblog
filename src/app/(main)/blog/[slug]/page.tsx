@@ -8,6 +8,13 @@ import { FullScreenBlogPopup } from "@/components/blog/FullScreenBlogPopup"
 import { SafeImage } from "@/components/ui/SafeImage"
 import { MetaPixel } from "@/components/analytics/MetaPixel"
 import { getCanonicalUrl, SITE_URL } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+  buildBlogPostingWithAuthor,
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+} from "@/lib/seo/schema"
 import Link from "next/link"
 import { Calendar, Clock } from "lucide-react"
 
@@ -82,13 +89,39 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
 export default async function DynamicBlogPage({ params }: BlogPageProps) {
   const { slug } = await params
   let post: any = null
+  let isFallbackPost = false
+
+  const postInclude = {
+    categories: {
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+      },
+    },
+    tags: {
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+      },
+    },
+    author: {
+      select: {
+        name: true,
+        slug: true,
+        image: true,
+        bio: true,
+        designation: true,
+        socialLinks: true,
+      },
+    },
+  }
 
   try {
     post = await prisma.post.findUnique({
       where: { slug },
-      include: {
-        categories: true,
-      },
+      include: postInclude,
     })
     if (!post) {
       post = await prisma.post.findFirst({
@@ -98,9 +131,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
             { slug: { contains: slug } },
           ],
         },
-        include: {
-          categories: true,
-        },
+        include: postInclude,
       })
     }
   } catch (err) {
@@ -109,6 +140,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
 
   if (!post) {
     if (slug === "best-linen-shirts-for-men" || process.env.NODE_ENV !== "production") {
+      isFallbackPost = true
       post = {
         id: "post_linen_shirts",
         title: "Best Linen Shirts for Men: Ultimate Summer Fit & Fabric Guide",
@@ -136,10 +168,43 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
     }
   }
 
+  // Build dynamic JSON-LD structured data ONLY for real published database articles
+  const primaryCategory = post.categories?.[0]
+  const builtArticle =
+    !isFallbackPost && post.status === "PUBLISHED"
+      ? buildBlogPostingWithAuthor({
+          ...post,
+          isFallback: isFallbackPost,
+        })
+      : null
+
+  const breadcrumbItems = [
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+    ...(primaryCategory?.name && primaryCategory?.slug
+      ? [{ name: primaryCategory.name, path: `/categories/${primaryCategory.slug}` }]
+      : []),
+    { name: post.title, path: `/blog/${post.slug}` },
+  ]
+
+  const breadcrumbSchema = builtArticle
+    ? buildBreadcrumbSchema(breadcrumbItems, { pageUrl: builtArticle.canonicalUrl })
+    : null
+
+  const articleSchema = builtArticle
+    ? buildSchemaGraph([
+        buildOrganizationSchema(),
+        builtArticle.authorNode,
+        builtArticle.articleNode,
+        breadcrumbSchema,
+      ])
+    : null
+
   // If special clothing-brands SEO template
   if (post.slug === "clothing-brands") {
     return (
       <>
+        <JsonLd data={articleSchema} />
         <MetaPixel pixelId={(post as any).metaPixelId} />
         {post.popupEnabled !== false && (
           <FullScreenBlogPopup
@@ -153,7 +218,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
         <ClothingBrandsContent
           post={{
             ...post,
-            author: { name: null, image: null, designation: null, bio: null },
+            author: post.author || { name: null, image: null, designation: null, bio: null },
           }}
         />
         <TimedRedirectBanner
@@ -167,53 +232,9 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
     )
   }
 
-  // JSON-LD Article Schema
-  const jsonLdArticle = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt || post.metaDescription,
-    image: post.featuredImage || "https://stock-247.com/images/default-blog-banner.svg",
-    datePublished: post.createdAt.toISOString(),
-    dateModified: post.updatedAt.toISOString(),
-    publisher: {
-      "@type": "Organization",
-      name: "Stock247",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://stock-247.com/icon.png",
-      },
-    },
-  }
-
-  // JSON-LD Breadcrumb Schema
-  const jsonLdBreadcrumb = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://stock-247.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Market Insights",
-        item: "https://stock-247.com/blog",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: post.title,
-        item: `https://stock-247.com/blog/${post.slug}`,
-      },
-    ],
-  }
-
   return (
     <article className="min-h-screen w-full overflow-x-clip bg-background text-foreground py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative">
+      <JsonLd data={articleSchema} />
       <MetaPixel pixelId={(post as any).metaPixelId} />
       {post.popupEnabled !== false && (
         <FullScreenBlogPopup
@@ -224,17 +245,12 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
           redirectUrl={post.redirectUrl}
         />
       )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }}
-      />
 
       {/* Breadcrumbs */}
-      <nav className="max-w-4xl mx-auto mb-8 flex items-center text-xs font-medium text-muted-foreground space-x-2">
+      <nav
+        aria-label="Breadcrumb"
+        className="max-w-4xl mx-auto mb-8 flex items-center text-xs font-medium text-muted-foreground space-x-2"
+      >
         <Link href="/" className="hover:text-primary transition-colors">
           Home
         </Link>
@@ -242,6 +258,17 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
         <Link href="/blog" className="hover:text-primary transition-colors">
           Blog
         </Link>
+        {primaryCategory?.name && primaryCategory?.slug && (
+          <>
+            <span>/</span>
+            <Link
+              href={`/categories/${primaryCategory.slug}`}
+              className="hover:text-primary transition-colors whitespace-nowrap"
+            >
+              {primaryCategory.name}
+            </Link>
+          </>
+        )}
         <span>/</span>
         <span className="text-foreground truncate">{post.title}</span>
       </nav>

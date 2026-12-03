@@ -1,5 +1,11 @@
 import type { Metadata } from 'next'
 import { getCanonicalUrl } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/JsonLd'
+import {
+  buildBreadcrumbSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+} from '@/lib/seo/schema'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Stock247',
@@ -15,8 +21,25 @@ export const metadata: Metadata = {
 }
 
 export default function PrivacyPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Privacy Policy', path: '/privacy' },
+  ])
+
+  const privacySchema = buildSchemaGraph([
+    buildWebPageSchema({
+      type: 'WebPage',
+      path: '/privacy',
+      name: 'Privacy Policy for Stock247',
+      description: 'Privacy Policy and data protection practices for Stock247.',
+      breadcrumbId: breadcrumbSchema?.['@id'],
+    }),
+    breadcrumbSchema,
+  ])
+
   return (
     <div className="container mx-auto max-w-4xl px-4 py-12 sm:py-24">
+      <JsonLd data={privacySchema} />
       <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
         <div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-foreground">Privacy Policy for Stock247</h1>

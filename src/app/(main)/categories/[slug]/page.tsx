@@ -5,6 +5,12 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { PostCardItem } from '@/components/blog/PostCardItem';
 import { getCanonicalUrl } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildSchemaGraph,
+} from '@/lib/seo/schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,8 +70,29 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
   const posts = category.posts;
 
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Categories', path: '/categories' },
+    { name: category.name, path: `/categories/${category.slug}` },
+  ]);
+
+  const collectionSchema = buildCollectionPageSchema({
+    path: `/categories/${category.slug}`,
+    name: category.name,
+    description:
+      category.description || `Browse all posts in the ${category.name} category.`,
+    breadcrumbId: breadcrumbSchema?.['@id'],
+    items: posts.map((post: any) => ({
+      name: post.title,
+      path: `/blog/${post.slug}`,
+    })),
+  });
+
+  const categoryPageSchema = buildSchemaGraph([collectionSchema, breadcrumbSchema]);
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
+      <JsonLd data={categoryPageSchema} />
       {/* 3D ambient backgrounds */}
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/20 blur-[150px] rounded-full -z-10" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-500/20 blur-[150px] rounded-full -z-10" />

@@ -4,6 +4,12 @@ import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import { FolderHeart } from 'lucide-react';
 import { getCanonicalUrl } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildSchemaGraph,
+} from '@/lib/seo/schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,17 +27,50 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  const categories = await prisma.category.findMany({
-    orderBy: { name: 'asc' },
-    include: {
-      _count: {
-        select: { posts: true }
-      }
-    }
+  let categories: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    _count: { posts: number };
+  }> = [];
+
+  try {
+    categories = await prisma.category.findMany({
+      orderBy: { name: 'asc' },
+      include: {
+        _count: {
+          select: { posts: true },
+        },
+      },
+    });
+  } catch (error) {
+    console.warn('Database unreachable during build time for categories page.', error);
+  }
+
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Categories', path: '/categories' },
+  ]);
+
+  const collectionSchema = buildCollectionPageSchema({
+    path: '/categories',
+    name: 'Categories',
+    description:
+      'Browse stock market analysis, options strategies, and crypto signals by category.',
+    breadcrumbId: breadcrumbSchema?.['@id'],
+    items: categories.map((cat) => ({
+      name: cat.name,
+      path: `/categories/${cat.slug}`,
+      description: cat.description,
+    })),
   });
+
+  const categoriesPageSchema = buildSchemaGraph([collectionSchema, breadcrumbSchema]);
 
   return (
     <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-16 md:py-24 min-h-[calc(100vh-16rem)]">
+      <JsonLd data={categoriesPageSchema} />
       <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-3 sm:mb-4">
           Browse by <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-500">Category</span>

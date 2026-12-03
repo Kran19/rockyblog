@@ -1,5 +1,11 @@
 import { Metadata } from "next"
 import { getCanonicalUrl } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+  buildBreadcrumbSchema,
+  buildSchemaGraph,
+  buildWebPageSchema,
+} from "@/lib/seo/schema"
 
 export const metadata: Metadata = {
   title: "Terms of Service - Stock247",
@@ -15,8 +21,26 @@ export const metadata: Metadata = {
 }
 
 export default function TermsPage() {
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Terms of Service", path: "/terms" },
+  ])
+
+  const termsSchema = buildSchemaGraph([
+    buildWebPageSchema({
+      type: "WebPage",
+      path: "/terms",
+      name: "Terms of Service",
+      description: "Terms of Service for Stock247 market analysis blog.",
+      breadcrumbId: breadcrumbSchema?.["@id"],
+      dateModified: "2026-08-11",
+    }),
+    breadcrumbSchema,
+  ])
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden py-12 sm:py-24">
+      <JsonLd data={termsSchema} />
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 blur-[150px] rounded-full -z-10" />
       
       <div className="container mx-auto max-w-4xl px-4 relative z-10">

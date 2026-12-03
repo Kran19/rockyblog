@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:seo": "tsx --test tests/seo-schema.test.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",

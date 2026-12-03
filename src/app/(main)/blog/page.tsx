@@ -3,6 +3,14 @@ import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { PostCardItem } from '@/components/blog/PostCardItem';
 import { getCanonicalUrl } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
+import {
+  buildBlogListingSchema,
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebsiteSchema,
+} from '@/lib/seo/schema';
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // ISR
@@ -31,8 +39,30 @@ export default async function BlogPage() {
     console.warn("Database unreachable during build time for blog page.", e);
   }
 
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+  ]);
+
+  const blogListing = buildBlogListingSchema({
+    name: 'Market Insights & Signals',
+    description:
+      'Read our latest stock market telemetry, options trading analysis, and market signals.',
+    breadcrumbId: breadcrumbSchema?.['@id'],
+    posts,
+  });
+
+  const blogPageSchema = buildSchemaGraph([
+    buildOrganizationSchema(),
+    buildWebsiteSchema(),
+    blogListing?.blogNode,
+    blogListing?.collectionPage,
+    breadcrumbSchema,
+  ]);
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden transition-colors">
+      <JsonLd data={blogPageSchema} />
       {/* Ambient background glow */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/15 blur-[150px] rounded-full -z-10" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-cyan-500/15 blur-[150px] rounded-full -z-10" />

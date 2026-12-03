@@ -6,6 +6,12 @@ import { prisma } from "@/lib/prisma"
 import { Gamepad2 } from 'lucide-react'
 import { PostCardItem } from "@/components/blog/PostCardItem"
 import { getCanonicalUrl } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/JsonLd"
+import {
+  buildOrganizationSchema,
+  buildSchemaGraph,
+  buildWebsiteSchema,
+} from "@/lib/seo/schema"
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // Revalidate page every 60 seconds (ISR)
@@ -21,23 +27,51 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   let latestPosts: any[] = [];
+  let globalSettings: { siteName: string; seoDescription: string | null } | null = null;
 
   try {
-    latestPosts = await prisma.post.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-      include: {
-        categories: true,
-        author: true
-      }
-    })
+    const [postsResult, settingsResult] = await Promise.all([
+      prisma.post.findMany({
+        where: { status: "PUBLISHED" },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+        include: {
+          categories: true,
+          author: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              image: true,
+            },
+          },
+        },
+      }),
+      prisma.globalSettings.findUnique({
+        where: { id: "global" },
+        select: { siteName: true, seoDescription: true },
+      }),
+    ]);
+    latestPosts = postsResult;
+    globalSettings = settingsResult;
   } catch (error) {
     console.warn("Database unreachable during build time. Falling back to empty state for prerendering.", error);
   }
 
+  const homepageSchema = buildSchemaGraph([
+    buildOrganizationSchema({
+      alternateName: globalSettings?.siteName,
+      description: globalSettings?.seoDescription,
+    }),
+    buildWebsiteSchema({
+      alternateName: globalSettings?.siteName,
+      description: globalSettings?.seoDescription,
+    }),
+  ]);
+
   return (
     <div className="flex flex-col w-full min-h-screen overflow-x-clip">
+      <JsonLd data={homepageSchema} />
       {/* Hero Section with 3D Cinematic Vibe */}
       <Hero />
 
