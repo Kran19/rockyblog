@@ -10,10 +10,11 @@ import { MetaPixel } from "@/components/analytics/MetaPixel"
 import { getCanonicalUrl, SITE_URL } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/JsonLd"
 import {
-  buildBlogPostingWithAuthor,
+  buildArticleWithAuthor,
   buildBreadcrumbSchema,
   buildOrganizationSchema,
   buildSchemaGraph,
+  buildWebsiteSchema,
 } from "@/lib/seo/schema"
 import Link from "next/link"
 import { Calendar, Clock } from "lucide-react"
@@ -169,14 +170,10 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
   }
 
   // Build dynamic JSON-LD structured data ONLY for real published database articles
+  // Automatically selects ONE primary schema type (Article, BlogPosting, or NewsArticle)
+  // and connects Organization, WebSite, WebPage, Author(s), and BreadcrumbList via @id.
   const primaryCategory = post.categories?.[0]
-  const builtArticle =
-    !isFallbackPost && post.status === "PUBLISHED"
-      ? buildBlogPostingWithAuthor({
-          ...post,
-          isFallback: isFallbackPost,
-        })
-      : null
+  const isPublishedRealPost = !isFallbackPost && post.status === "PUBLISHED"
 
   const breadcrumbItems = [
     { name: "Home", path: "/" },
@@ -187,14 +184,30 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
     { name: post.title, path: `/blog/${post.slug}` },
   ]
 
-  const breadcrumbSchema = builtArticle
-    ? buildBreadcrumbSchema(breadcrumbItems, { pageUrl: builtArticle.canonicalUrl })
+  const canonicalArticleUrl = getCanonicalUrl(`/blog/${post.slug}`)
+  const breadcrumbSchema = isPublishedRealPost
+    ? buildBreadcrumbSchema(breadcrumbItems, { pageUrl: canonicalArticleUrl })
+    : null
+
+  const builtArticle = isPublishedRealPost
+    ? buildArticleWithAuthor(
+        {
+          ...post,
+          isFallback: isFallbackPost,
+        },
+        {
+          allowTemplateContent: post.slug === "clothing-brands",
+          breadcrumbId: breadcrumbSchema?.["@id"],
+        }
+      )
     : null
 
   const articleSchema = builtArticle
     ? buildSchemaGraph([
         buildOrganizationSchema(),
-        builtArticle.authorNode,
+        buildWebsiteSchema(),
+        builtArticle.webPageNode,
+        ...builtArticle.authorNodes,
         builtArticle.articleNode,
         breadcrumbSchema,
       ])

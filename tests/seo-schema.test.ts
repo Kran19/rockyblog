@@ -10,6 +10,8 @@ import {
   SITE_CANONICAL_URL,
   WEBSITE_ID,
   buildAboutPageSchema,
+  buildArticleSchema,
+  buildArticleWithAuthor,
   buildAuthorSchema,
   buildBlogListingSchema,
   buildBlogPostingSchema,
@@ -21,6 +23,7 @@ import {
   buildSchemaGraph,
   buildWebPageSchema,
   buildWebsiteSchema,
+  resolveArticleSchemaType,
   serializeSchema,
 } from "../src/lib/seo/schema"
 
@@ -197,6 +200,7 @@ test("Organizational/editorial authors fall back to Organization rather than fab
     title: "Market Recap",
     slug: "market-recap",
     status: "PUBLISHED",
+    content: "<p>Daily market breadth and sector rotation recap.</p>",
     author: { name: "Stock247 Market Team" },
     createdAt: "2026-08-01T00:00:00.000Z",
     updatedAt: "2026-08-01T00:00:00.000Z",
@@ -210,10 +214,11 @@ test("Organizational/editorial authors fall back to Organization rather than fab
   })
 })
 
-test("Unpublished, rejected, pending, deleted, or fallback articles NEVER generate BlogPosting schema", () => {
+test("Unpublished, rejected, pending, deleted, empty-content, or fallback articles NEVER generate Article/BlogPosting schema", () => {
   const basePost = {
     title: "Test Post",
     slug: "test-post",
+    content: "<p>Real body content.</p>",
     createdAt: new Date("2026-08-01T00:00:00.000Z"),
     updatedAt: new Date("2026-08-01T00:00:00.000Z"),
   }
@@ -223,17 +228,19 @@ test("Unpublished, rejected, pending, deleted, or fallback articles NEVER genera
   assert.equal(buildBlogPostingSchema({ ...basePost, status: "REJECTED" }), null)
   assert.equal(buildBlogPostingSchema({ ...basePost, status: undefined }), null)
   assert.equal(buildBlogPostingSchema({ ...basePost, status: "PUBLISHED", isFallback: true }), null)
+  assert.equal(buildArticleSchema({ ...basePost, status: "PUBLISHED", content: "" }), null)
+  assert.equal(buildArticleSchema({ ...basePost, status: "PUBLISHED", content: "<p>   </p>" }), null)
   assert.equal(buildBlogPostingSchema(null), null)
   assert.equal(buildBlogPostingSchema(undefined), null)
 })
 
 test("Invalid or missing article fields do NOT fabricate timestamps, images, or schema", () => {
   assert.equal(
-    buildBlogPostingSchema({ title: "", slug: "valid-slug", status: "PUBLISHED" }),
+    buildBlogPostingSchema({ title: "", slug: "valid-slug", status: "PUBLISHED", content: "<p>Body</p>" }),
     null
   )
   assert.equal(
-    buildBlogPostingSchema({ title: "Valid Title", slug: "", status: "PUBLISHED" }),
+    buildBlogPostingSchema({ title: "Valid Title", slug: "", status: "PUBLISHED", content: "<p>Body</p>" }),
     null
   )
 
@@ -241,6 +248,7 @@ test("Invalid or missing article fields do NOT fabricate timestamps, images, or 
     title: "Minimal Valid Post",
     slug: "minimal-valid-post",
     status: "PUBLISHED",
+    content: "<p>Minimal real body content.</p>",
     createdAt: "not-a-valid-date",
     updatedAt: null,
     featuredImage: "javascript:alert(1)",
@@ -373,6 +381,95 @@ test("buildSchemaGraph deduplicates entities by @id and serializeSchema prevents
     JSON.parse(serialized).name,
     'Policy </script><script>alert("xss")</script>',
     "Escaped JSON-LD must parse back to exact original text"
+  )
+})
+
+test("Dynamic Article vs BlogPosting vs NewsArticle classification, multi-author, full graph linking, and duplicate prevention", () => {
+  // 1. General informational guide -> Article
+  const guidePost = {
+    title: "Complete Technical Analysis Reference Guide",
+    slug: "technical-analysis-reference-guide",
+    status: "PUBLISHED",
+    excerpt: "Informational reference guide covering candlestick structure and volume profile.",
+    content: "<p>Technical analysis evaluates historical price action and volume trends.</p>",
+    featuredImage: "/media/ta-guide.png",
+    focusKeyword: "technical analysis guide",
+    createdAt: "2026-08-05T09:00:00.000Z",
+    updatedAt: "2026-08-06T12:00:00.000Z",
+    author: { name: "Priya Nair", slug: "priya-nair" },
+    categories: [{ name: "Trading Guides", slug: "guides" }],
+    tags: [{ name: "Technical Analysis", slug: "technical-analysis" }],
+  }
+  assert.equal(resolveArticleSchemaType(guidePost), "Article")
+  const builtGuide = buildArticleWithAuthor(guidePost, {
+    breadcrumbId: "https://stock-247.com/blog/technical-analysis-reference-guide#breadcrumb",
+  })
+  assert.ok(builtGuide)
+  assert.equal(builtGuide.articleType, "Article")
+  assert.equal(builtGuide.articleNode["@type"], "Article")
+  assert.deepEqual(builtGuide.articleNode.isPartOf, { "@id": WEBSITE_ID })
+  assert.equal(builtGuide.webPageNode["@id"], "https://stock-247.com/blog/technical-analysis-reference-guide")
+  assert.deepEqual(builtGuide.webPageNode.mainEntity, { "@id": builtGuide.articleNode["@id"] })
+  assert.deepEqual(builtGuide.webPageNode.isPartOf, { "@id": WEBSITE_ID })
+
+  // 2. Standard blog post -> BlogPosting
+  const blogPost = {
+    title: "Weekly Options Flow Breakdown",
+    slug: "weekly-options-flow-breakdown",
+    status: "PUBLISHED",
+    content: "<p>This week saw elevated call volume in mega-cap semiconductors.</p>",
+    createdAt: "2026-08-08T09:00:00.000Z",
+    updatedAt: "2026-08-08T11:00:00.000Z",
+    categories: [{ name: "Options & Futures", slug: "options-trading" }],
+  }
+  assert.equal(resolveArticleSchemaType(blogPost), "BlogPosting")
+  const builtBlog = buildArticleWithAuthor(blogPost)
+  assert.ok(builtBlog)
+  assert.equal(builtBlog.articleNode["@type"], "BlogPosting")
+
+  // 3. Explicit news category + multiple authors -> NewsArticle with all displayed Person authors
+  const newsPost = {
+    title: "Federal Reserve Holds Benchmark Rate Steady",
+    slug: "fed-holds-benchmark-rate-steady",
+    status: "PUBLISHED",
+    content: "<p>The Federal Reserve kept its benchmark interest rate unchanged today.</p>",
+    createdAt: "2026-08-15T18:00:00.000Z",
+    updatedAt: "2026-08-15T18:30:00.000Z",
+    authors: [
+      { name: "Rohan Verma", slug: "rohan-verma" },
+      { name: "Ananya Sen", slug: "ananya-sen" },
+    ],
+    categories: [{ name: "Market News", slug: "market-news" }],
+  }
+  assert.equal(resolveArticleSchemaType(newsPost), "NewsArticle")
+  const builtNews = buildArticleWithAuthor(newsPost)
+  assert.ok(builtNews)
+  assert.equal(builtNews.articleNode["@type"], "NewsArticle")
+  assert.equal(builtNews.authorNodes.length, 2)
+  assert.deepEqual(builtNews.articleNode.author, [
+    { "@type": "Person", "@id": "https://stock-247.com/#person-rohan-verma" },
+    { "@type": "Person", "@id": "https://stock-247.com/#person-ananya-sen" },
+  ])
+
+  // 4. Duplicate prevention: Article and BlogPosting for the same post share @id and never duplicate in @graph
+  const asArticle = buildArticleSchema(blogPost)
+  const asBlogPosting = buildBlogPostingSchema(blogPost)
+  assert.ok(asArticle && asBlogPosting)
+  assert.equal(asArticle["@id"], asBlogPosting["@id"])
+  const dedupedGraph = buildSchemaGraph([
+    buildOrganizationSchema(),
+    buildWebsiteSchema(),
+    asBlogPosting,
+    asArticle,
+  ])
+  assert.ok(dedupedGraph)
+  const articleEntities = dedupedGraph["@graph"].filter((n) =>
+    ["Article", "BlogPosting", "NewsArticle"].includes(String(n["@type"]))
+  )
+  assert.equal(
+    articleEntities.length,
+    1,
+    "Must NEVER emit both Article and BlogPosting for the same article"
   )
 })
 
