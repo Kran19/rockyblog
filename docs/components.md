@@ -20,9 +20,10 @@ RichTextEditor.tsx
 
 ### Key Components
 
-1. **`RichTextEditor.tsx`**:
-   - Manages editor toolbar (Headings, Bold, Italic, Strikethrough, Text Alignment, Lists, Quotes, Tables, Links, and Media insertion).
-   - Syncs content changes to parent React forms.
+1. **`RichTextEditor.tsx`** (with `src/lib/editor-color.ts`):
+   - Manages editor toolbar (Headings, Bold, Italic, Text Alignment, Text Color with 1-click Reset to Default White, Lists, Quotes, Tables, Links, Highlights, and Media insertion).
+   - Forces pure white (`#ffffff`) default typography inside the dark-mode editor and automatically strips unreadable external `color` / background styles on paste (`sanitizePastedHtml`) and unreadable dark colors on load/display (`SafeColor` / `sanitizeDarkTextColorsForDisplay`) without losing text, links, formatting, tables, images, or intentional accent colors.
+   - Syncs content changes cleanly to parent React forms.
 
 2. **`CustomImage.tsx`**:
    - Custom Tiptap Node extension rendering responsive HTML images.

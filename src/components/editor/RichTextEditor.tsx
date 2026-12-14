@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { useEditor, EditorContent } from '@tiptap/react'
+import { useEditor, useEditorState, EditorContent } from '@tiptap/react'
+import { getStyleProperty } from '@tiptap/core'
 import { BubbleMenu } from '@tiptap/react/menus'
 import StarterKit from '@tiptap/starter-kit'
 import { CustomImage } from './CustomImage'
@@ -15,9 +16,17 @@ import { TableRow } from '@tiptap/extension-table-row'
 import { TableCell } from '@tiptap/extension-table-cell'
 import { TableHeader } from '@tiptap/extension-table-header'
 import { Button } from '@/components/ui/button'
-import { Bold, Italic, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, Pilcrow, ImageIcon, List, ListOrdered, Quote, Undo, Redo, Link as LinkIcon, Unlink, Highlighter, Type, AlignLeft, AlignCenter, AlignRight, AlignJustify, Check, ArrowUp } from 'lucide-react'
+import { Bold, Italic, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6, Pilcrow, ImageIcon, List, ListOrdered, Quote, Undo, Redo, Link as LinkIcon, Unlink, Highlighter, RotateCcw, AlignLeft, AlignCenter, AlignRight, AlignJustify, Check, ArrowUp } from 'lucide-react'
 import { MediaLibraryModal } from './MediaLibraryModal'
 import { InlineHeading } from './InlineHeading'
+import {
+  hasSemanticRichFormatting,
+  isLightBackgroundColor,
+  isUnreadableDarkColor,
+  rgbToHex,
+  sanitizeDarkTextColorsForDisplay,
+  sanitizePastedHtml,
+} from '@/lib/editor-color'
 
 interface RichTextEditorProps {
   content: string
@@ -25,29 +34,99 @@ interface RichTextEditorProps {
   onImageClick?: () => void
 }
 
-const rgbToHex = (color?: string) => {
-  if (!color) return '#ffffff';
-  const trimmed = color.trim();
-  if (trimmed.startsWith('#')) {
-    if (trimmed.length === 4) {
-      return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`;
-    }
-    return trimmed.length === 7 ? trimmed : '#ffffff';
-  }
-  const match = trimmed.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (!match) return '#ffffff';
-  const r = parseInt(match[1], 10).toString(16).padStart(2, '0');
-  const g = parseInt(match[2], 10).toString(16).padStart(2, '0');
-  const b = parseInt(match[3], 10).toString(16).padStart(2, '0');
-  return `#${r}${g}${b}`;
-};
+const SafeColor = Color.extend({
+  addGlobalAttributes() {
+    return [
+      {
+        types: this.options.types,
+        attributes: {
+          color: {
+            default: null,
+            parseHTML: (element) => {
+              const value = getStyleProperty(element, 'color') ?? element.style.color
+              if (!value) return null
+              const cleaned = value.replace(/['"]+/g, '').trim()
+              if (!cleaned) return null
 
-const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => void }) => {
-  if (!editor) {
-    return null
-  }
+              const markAncestor = element.closest('mark')
+              const bgColor = markAncestor
+                ? getStyleProperty(markAncestor, 'background-color') ||
+                  markAncestor.style.backgroundColor ||
+                  markAncestor.getAttribute('data-color')
+                : getStyleProperty(element, 'background-color') || element.style.backgroundColor
+
+              if (isUnreadableDarkColor(cleaned) && !isLightBackgroundColor(bgColor)) {
+                return null
+              }
+
+              return cleaned
+            },
+            renderHTML: (attributes) => {
+              if (!attributes.color) {
+                return {}
+              }
+              return {
+                style: `color: ${attributes.color}`,
+              }
+            },
+          },
+        },
+      },
+    ]
+  },
+})
+
+const MenuBar = ({ editor }: { editor: any, onImageClick?: () => void }) => {
+  const editorState = useEditorState({
+    editor,
+    selector: (ctx) => {
+      const e = ctx.editor
+      if (!e) {
+        return {
+          textColor: '#ffffff',
+          canUndo: false,
+          canRedo: false,
+          isBold: false,
+          isItalic: false,
+          isLink: false,
+          isHighlight: false,
+          isBulletList: false,
+          isOrderedList: false,
+          isBlockquote: false,
+          isParagraph: false,
+          alignLeft: false,
+          alignCenter: false,
+          alignRight: false,
+          alignJustify: false,
+          headingLevel: 0,
+        }
+      }
+      const headingLevel = [1, 2, 3, 4, 5, 6].find(
+        (lvl) => e.isActive('inlineHeading', { level: lvl }) || e.isActive('heading', { level: lvl })
+      ) || 0
+      return {
+        textColor: rgbToHex(e.getAttributes('textStyle').color),
+        canUndo: e.can().undo(),
+        canRedo: e.can().redo(),
+        isBold: e.isActive('bold'),
+        isItalic: e.isActive('italic'),
+        isLink: e.isActive('link'),
+        isHighlight: e.isActive('highlight'),
+        isBulletList: e.isActive('bulletList'),
+        isOrderedList: e.isActive('orderedList'),
+        isBlockquote: e.isActive('blockquote'),
+        isParagraph: e.isActive('paragraph') && !e.isActive('inlineHeading') && !e.isActive('heading'),
+        alignLeft: e.isActive({ textAlign: 'left' }) || e.isActive('customImage', { textAlign: 'left' }),
+        alignCenter: e.isActive({ textAlign: 'center' }) || e.isActive('customImage', { textAlign: 'center' }),
+        alignRight: e.isActive({ textAlign: 'right' }) || e.isActive('customImage', { textAlign: 'right' }),
+        alignJustify: e.isActive({ textAlign: 'justify' }),
+        headingLevel,
+      }
+    },
+  })
 
   const setLink = React.useCallback(() => {
+    if (!editor) return
     const previousUrl = editor.getAttributes('link').href
     const url = window.prompt('URL', previousUrl)
     if (url === null) {
@@ -60,6 +139,10 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
   }, [editor])
 
+  if (!editor) {
+    return null
+  }
+
   return (
     <div className="flex flex-wrap gap-1 p-2 border-b border-border/50 bg-muted/95 backdrop-blur z-40 sticky top-[64px] rounded-t-xl items-center shadow-sm">
       <Button
@@ -67,7 +150,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleBold().run()}
-        className={editor.isActive('bold') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.isBold ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Bold className="h-4 w-4" />
       </Button>
@@ -76,7 +159,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={editor.isActive('italic') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.isItalic ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Italic className="h-4 w-4" />
       </Button>
@@ -94,7 +177,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
             editor.chain().focus().setTextAlign('left').run()
           }
         }}
-        className={editor.isActive({ textAlign: 'left' }) || editor.isActive('customImage', { textAlign: 'left' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.alignLeft ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Align Left"
       >
         <AlignLeft className="h-4 w-4" />
@@ -110,7 +193,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
             editor.chain().focus().setTextAlign('center').run()
           }
         }}
-        className={editor.isActive({ textAlign: 'center' }) || editor.isActive('customImage', { textAlign: 'center' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.alignCenter ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Align Center"
       >
         <AlignCenter className="h-4 w-4" />
@@ -126,7 +209,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
             editor.chain().focus().setTextAlign('right').run()
           }
         }}
-        className={editor.isActive({ textAlign: 'right' }) || editor.isActive('customImage', { textAlign: 'right' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.alignRight ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Align Right"
       >
         <AlignRight className="h-4 w-4" />
@@ -142,7 +225,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
             editor.chain().focus().setTextAlign('justify').run()
           }
         }}
-        className={editor.isActive({ textAlign: 'justify' }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.alignJustify ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Justify Text"
       >
         <AlignJustify className="h-4 w-4" />
@@ -155,7 +238,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={setLink}
-        className={editor.isActive('link') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.isLink ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Add Link"
       >
         <LinkIcon className="h-4 w-4" />
@@ -165,7 +248,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().unsetLink().run()}
-        disabled={!editor.isActive('link')}
+        disabled={!editorState.isLink}
         className="hover:bg-muted/80"
         title="Remove Link"
       >
@@ -179,7 +262,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().setParagraph().unsetInlineHeading().run()}
-        className={editor.isActive('paragraph') && !editor.isActive('inlineHeading') && !editor.isActive('heading') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.isParagraph ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
         title="Paragraph"
       >
         <Pilcrow className="h-4 w-4" />
@@ -189,7 +272,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleInlineHeading(1).run()}
-        className={editor.isActive('inlineHeading', { level: 1 }) || editor.isActive('heading', { level: 1 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.headingLevel === 1 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Heading1 className="h-4 w-4" />
       </Button>
@@ -198,7 +281,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleInlineHeading(2).run()}
-        className={editor.isActive('inlineHeading', { level: 2 }) || editor.isActive('heading', { level: 2 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.headingLevel === 2 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Heading2 className="h-4 w-4" />
       </Button>
@@ -207,7 +290,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleInlineHeading(3).run()}
-        className={editor.isActive('inlineHeading', { level: 3 }) || editor.isActive('heading', { level: 3 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.headingLevel === 3 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Heading3 className="h-4 w-4" />
       </Button>
@@ -216,7 +299,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleInlineHeading(4).run()}
-        className={editor.isActive('inlineHeading', { level: 4 }) || editor.isActive('heading', { level: 4 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.headingLevel === 4 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Heading4 className="h-4 w-4" />
       </Button>
@@ -225,7 +308,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleInlineHeading(5).run()}
-        className={editor.isActive('inlineHeading', { level: 5 }) || editor.isActive('heading', { level: 5 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.headingLevel === 5 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Heading5 className="h-4 w-4" />
       </Button>
@@ -234,7 +317,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleInlineHeading(6).run()}
-        className={editor.isActive('inlineHeading', { level: 6 }) || editor.isActive('heading', { level: 6 }) ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.headingLevel === 6 ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Heading6 className="h-4 w-4" />
       </Button>
@@ -246,7 +329,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={editor.isActive('bulletList') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.isBulletList ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <List className="h-4 w-4" />
       </Button>
@@ -255,7 +338,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={editor.isActive('orderedList') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.isOrderedList ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <ListOrdered className="h-4 w-4" />
       </Button>
@@ -264,7 +347,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        className={editor.isActive('blockquote') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+        className={editorState.isBlockquote ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
       >
         <Quote className="h-4 w-4" />
       </Button>
@@ -274,17 +357,36 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
       <div className="flex items-center gap-1 relative">
         <input
           type="color"
-          onInput={(event) => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
-          value={rgbToHex(editor.getAttributes('textStyle').color)}
+          onInput={(event) => {
+            const nextColor = (event.target as HTMLInputElement).value
+            if (nextColor.toLowerCase() === '#ffffff') {
+              editor.chain().unsetColor().run()
+            } else {
+              editor.chain().setColor(nextColor).run()
+            }
+          }}
+          value={editorState.textColor}
           className="w-6 h-6 p-0 border border-border/80 rounded cursor-pointer shrink-0 bg-transparent"
           title="Text Color (Default: White)"
+          aria-label="Text Color (Default: White)"
         />
         <Button
           type="button"
           variant="ghost"
           size="sm"
+          onClick={() => editor.chain().focus().unsetColor().run()}
+          className="hover:bg-muted/80 px-1.5"
+          title="Reset Text Color to Default White"
+          aria-label="Reset text color to default white"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
           onClick={() => editor.chain().focus().toggleHighlight({ color: '#ffcc00' }).run()}
-          className={editor.isActive('highlight') ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
+          className={editorState.isHighlight ? 'bg-muted text-primary shadow-sm' : 'hover:bg-muted/80'}
           title="Highlight Text"
         >
           <Highlighter className="h-4 w-4" />
@@ -315,7 +417,7 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().undo().run()}
-        disabled={!editor.can().undo()}
+        disabled={!editorState.canUndo}
         className="hover:bg-muted/80"
       >
         <Undo className="h-4 w-4" />
@@ -325,10 +427,48 @@ const MenuBar = ({ editor, onImageClick }: { editor: any, onImageClick?: () => v
         variant="ghost"
         size="sm"
         onClick={() => editor.chain().focus().redo().run()}
-        disabled={!editor.can().redo()}
+        disabled={!editorState.canRedo}
         className="hover:bg-muted/80"
       >
         <Redo className="h-4 w-4" />
+      </Button>
+    </div>
+  )
+}
+
+const BubbleColorControls = ({ editor }: { editor: any }) => {
+  const currentColor = useEditorState({
+    editor,
+    selector: (ctx) => rgbToHex(ctx.editor?.getAttributes('textStyle').color),
+  })
+
+  return (
+    <div className="flex items-center gap-1 relative mx-1">
+      <input
+        type="color"
+        onInput={(event) => {
+          const nextColor = (event.target as HTMLInputElement).value
+          if (nextColor.toLowerCase() === '#ffffff') {
+            editor.chain().unsetColor().run()
+          } else {
+            editor.chain().setColor(nextColor).run()
+          }
+        }}
+        value={currentColor}
+        className="w-6 h-6 p-0 border border-border/80 rounded cursor-pointer shrink-0 bg-transparent"
+        title="Text Color (Default: White)"
+        aria-label="Text Color (Default: White)"
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => editor.chain().focus().unsetColor().run()}
+        className="hover:bg-muted/80 px-1.5"
+        title="Reset Text Color to Default White"
+        aria-label="Reset text color to default white"
+      >
+        <RotateCcw className="h-3.5 w-3.5" />
       </Button>
     </div>
   )
@@ -341,6 +481,12 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
   const [imageWidth, setImageWidth] = React.useState('100%')
   const [imageHeight, setImageHeight] = React.useState('auto')
   const [imageFloat, setImageFloat] = React.useState('none')
+  const selectedImageRef = React.useRef<string | null>(null)
+  selectedImageRef.current = selectedImage
+  const unwrapNextPasteRef = React.useRef(false)
+  const onChangeRef = React.useRef(onChange)
+  onChangeRef.current = onChange
+  const initialContent = React.useMemo(() => sanitizeDarkTextColorsForDisplay(content), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   React.useEffect(() => {
     const handleImageSelect = (e: any) => {
@@ -370,15 +516,15 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
     }
   }, [])
 
-  const editor = useEditor({
-    extensions: [
+  const extensions = React.useMemo(
+    () => [
       StarterKit.configure({
         link: false, // disabled — we register LinkExtension below with custom options
       }),
       InlineHeading,
       CustomImage,
       TextStyle,
-      Color,
+      SafeColor,
       TextAlign.configure({
         types: ['heading', 'paragraph', 'inlineHeading', 'customImage'],
         alignments: ['left', 'center', 'right', 'justify'],
@@ -412,38 +558,75 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
         },
       }),
     ],
-    content,
-    editorProps: {
+    []
+  )
+
+  const editorProps = React.useMemo(
+    () => ({
       attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-xl dark:prose-invert text-white prose-headings:text-white prose-p:text-white prose-strong:text-white prose-li:text-white focus:outline-none min-h-[500px] p-4 sm:p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
+        class: 'tiptap-editor-content prose prose-sm sm:prose lg:prose-lg xl:prose-xl dark:prose-invert text-white prose-headings:text-white prose-p:text-white prose-strong:text-white prose-li:text-white prose-blockquote:text-white prose-code:text-white prose-em:text-white prose-th:text-white prose-td:text-white prose-figcaption:text-white focus:outline-none min-h-[500px] p-4 sm:p-6 bg-background w-full max-w-none prose-p:leading-normal prose-p:my-1 prose-headings:font-bold prose-headings:my-1 prose-img:rounded-xl prose-a:text-blue-500 prose-a:no-underline hover:prose-a:text-blue-600 prose-li:my-0 prose-ul:my-1 prose-ol:my-1',
       },
-      handlePaste: (view, event) => {
+      transformPastedHTML: (html: string) => {
+        const unwrapSingleBlock = unwrapNextPasteRef.current;
+        unwrapNextPasteRef.current = false;
+        return sanitizePastedHtml(html, { unwrapSingleBlock });
+      },
+      handlePaste: (view: any, event: ClipboardEvent) => {
         // Allow default behavior for images/files
         if (event.clipboardData?.files?.length) {
+          unwrapNextPasteRef.current = false;
           return false;
         }
-        
-        const text = event.clipboardData?.getData('text/plain');
+
+        const html = event.clipboardData?.getData('text/html') || '';
+        const text = event.clipboardData?.getData('text/plain') || '';
+
         if (text) {
           // Normalize line endings
           const normalized = text.replace(/\r\n/g, '\n');
-          
-          // If the pasted content is a single line, force it to be inserted as plain text.
-          // This prevents HTML block tags (like <p>) from splitting the current line and adding spaces.
-          if (!normalized.includes('\n')) {
+          const isSingleLine = !normalized.includes('\n');
+
+          // For single-line plain text without rich semantic tags (links, bold, images, etc.),
+          // insert inline as plain text to prevent block tags from splitting the current paragraph,
+          // while clearing any unreadable dark textStyle mark on the cursor.
+          if (isSingleLine && (!html || (!hasSemanticRichFormatting(html) && !html.includes('data-pm-slice')))) {
             event.preventDefault();
-            view.dispatch(view.state.tr.insertText(normalized));
+            let tr = view.state.tr;
+            const activeMarks = tr.storedMarks ?? view.state.selection.$from.marks();
+            const cleanedMarks = activeMarks.filter(
+              (mark: any) => !(mark.type.name === 'textStyle' && isUnreadableDarkColor(mark.attrs?.color))
+            );
+            if (cleanedMarks.length !== activeMarks.length) {
+              tr = tr.setStoredMarks(cleanedMarks);
+            }
+            view.dispatch(tr.insertText(normalized));
             return true;
           }
+
+          unwrapNextPasteRef.current = isSingleLine && !html.includes('data-pm-slice');
+        } else {
+          unwrapNextPasteRef.current = false;
         }
-        
+
         return false;
-      }
-    },
+      },
+    }),
+    []
+  )
+
+  const editor = useEditor({
+    extensions,
+    content: initialContent,
+    immediatelyRender: false,
+    editorProps,
     onUpdate: ({ editor }) => {
-      onChange(editor.getHTML())
+      onChangeRef.current(editor.getHTML())
     },
   })
+
+  const shouldShowBubbleMenu = React.useCallback(({ editor: ed, state }: any) => {
+    return ed.isFocused || selectedImageRef.current !== null || !state.selection.empty
+  }, [])
 
   React.useEffect(() => {
     if (editor) {
@@ -463,10 +646,8 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
       {editor && (
         <BubbleMenu
           editor={editor}
-          shouldShow={({ editor, state }) => {
-            return editor.isFocused || selectedImage !== null || !state.selection.empty
-          }}
-          className="flex flex-wrap max-w-2xl bg-popover text-popover-foreground shadow-lg border rounded-xl overflow-hidden p-1 gap-1 items-center z-50"
+          shouldShow={shouldShowBubbleMenu}
+          className="flex flex-wrap max-w-[calc(100vw-2rem)] sm:max-w-2xl bg-popover text-popover-foreground shadow-lg border rounded-xl overflow-hidden p-1 gap-1 items-center z-50"
         >
           {selectedImage !== null && (
               <div className="flex flex-col gap-2 pr-2 border-r border-border mr-1 bg-muted/40 rounded-lg p-1">
@@ -639,15 +820,7 @@ export default function RichTextEditor({ content, onChange, onImageClick }: Rich
 
           <div className="w-px h-6 bg-border mx-1" />
 
-          <div className="flex items-center gap-1 relative mx-1">
-            <input
-              type="color"
-              onInput={(event) => editor.chain().focus().setColor((event.target as HTMLInputElement).value).run()}
-              value={rgbToHex(editor.getAttributes('textStyle').color)}
-              className="w-6 h-6 p-0 border border-border/80 rounded cursor-pointer shrink-0 bg-transparent"
-              title="Text Color (Default: White)"
-            />
-          </div>
+          <BubbleColorControls editor={editor} />
 
           <div className="w-px h-6 bg-border mx-1" />
           <Button

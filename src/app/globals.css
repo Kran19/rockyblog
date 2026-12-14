@@ -156,6 +156,29 @@
   word-break: break-word;
 }
 
+/* Force pure white default text across all RichTextEditor elements (links & explicit inline accent colors preserved) */
+.tiptap-editor-content.prose {
+  color: #ffffff;
+  --tw-prose-body: #ffffff;
+  --tw-prose-headings: #ffffff;
+  --tw-prose-lead: #ffffff;
+  --tw-prose-bold: #ffffff;
+  --tw-prose-counters: #e5e7eb;
+  --tw-prose-bullets: #e5e7eb;
+  --tw-prose-quotes: #ffffff;
+  --tw-prose-captions: #e5e7eb;
+  --tw-prose-code: #ffffff;
+  --tw-prose-invert-body: #ffffff;
+  --tw-prose-invert-headings: #ffffff;
+  --tw-prose-invert-lead: #ffffff;
+  --tw-prose-invert-bold: #ffffff;
+  --tw-prose-invert-counters: #e5e7eb;
+  --tw-prose-invert-bullets: #e5e7eb;
+  --tw-prose-invert-quotes: #ffffff;
+  --tw-prose-invert-captions: #e5e7eb;
+  --tw-prose-invert-code: #ffffff;
+}
+
 @media (max-width: 640px) {
   .prose,
   .prose p,

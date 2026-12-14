@@ -8,6 +8,7 @@ import { FullScreenBlogPopup } from "@/components/blog/FullScreenBlogPopup"
 import { SafeImage } from "@/components/ui/SafeImage"
 import { MetaPixel } from "@/components/analytics/MetaPixel"
 import { getCanonicalUrl, SITE_URL } from "@/lib/seo"
+import { sanitizeDarkTextColorsForDisplay } from "@/lib/editor-color"
 import { JsonLd } from "@/components/seo/JsonLd"
 import {
   buildArticleWithAuthor,
@@ -337,7 +338,7 @@ export default async function DynamicBlogPage({ params }: BlogPageProps) {
 
       {/* Article Content Body */}
       <main className="w-full min-w-0 max-w-4xl mx-auto prose dark:prose-invert prose-emerald lg:prose-lg leading-relaxed text-foreground/90 break-words">
-        <div dangerouslySetInnerHTML={{ __html: post.content || "" }} />
+        <div dangerouslySetInnerHTML={{ __html: sanitizeDarkTextColorsForDisplay(post.content || "") }} />
       </main>
 
       {/* Timed Client Redirect Toast */}

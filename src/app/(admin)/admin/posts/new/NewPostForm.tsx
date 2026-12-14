@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, ImageIcon, Loader2 } from "lucide-react"
 import RichTextEditor from "@/components/editor/RichTextEditor"
 import { MediaLibraryModal } from "@/components/editor/MediaLibraryModal"
+import { sanitizeDarkTextColorsForDisplay } from "@/lib/editor-color"
 import { toast } from "sonner"
 
 export default function NewPostForm({ userRole, categories }: { userRole: string, categories: any[] }) {
@@ -32,12 +33,30 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
     playImageAlt: ""
   })
 
+  const latestDraftRef = React.useRef({
+    content,
+    featuredImageUrl,
+    playImageUrl,
+    popupEnabled,
+    formDataState
+  })
+
+  React.useEffect(() => {
+    latestDraftRef.current = {
+      content,
+      featuredImageUrl,
+      playImageUrl,
+      popupEnabled,
+      formDataState
+    }
+  }, [content, featuredImageUrl, playImageUrl, popupEnabled, formDataState])
+
   React.useEffect(() => {
     const saved = localStorage.getItem("newPostDraft")
     if (saved) {
       try {
         const parsed = JSON.parse(saved)
-        if (parsed.content) setContent(parsed.content)
+        if (parsed.content) setContent(sanitizeDarkTextColorsForDisplay(parsed.content))
         if (parsed.featuredImageUrl) setFeaturedImageUrl(parsed.featuredImageUrl)
         if (parsed.playImageUrl) setPlayImageUrl(parsed.playImageUrl)
         if (typeof parsed.popupEnabled === "boolean") setPopupEnabled(parsed.popupEnabled)
@@ -48,17 +67,19 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
   }, [])
 
   React.useEffect(() => {
-    const timeout = setTimeout(() => {
-      localStorage.setItem("newPostDraft", JSON.stringify({
-        content,
-        featuredImageUrl,
-        playImageUrl,
-        popupEnabled,
-        formDataState
-      }))
-    }, 1000)
-    return () => clearTimeout(timeout)
-  }, [content, featuredImageUrl, playImageUrl, popupEnabled, formDataState])
+    if (!isLoaded) return
+    const persistDraft = () => {
+      try {
+        localStorage.setItem("newPostDraft", JSON.stringify(latestDraftRef.current))
+      } catch (e) {}
+    }
+    const timeout = setTimeout(persistDraft, 400)
+    window.addEventListener("beforeunload", persistDraft)
+    return () => {
+      clearTimeout(timeout)
+      window.removeEventListener("beforeunload", persistDraft)
+    }
+  }, [isLoaded, content, featuredImageUrl, playImageUrl, popupEnabled, formDataState])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormDataState(prev => ({ ...prev, [e.target.name]: e.target.value }))
