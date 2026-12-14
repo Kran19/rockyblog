@@ -40,6 +40,9 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
     popupEnabled,
     formDataState
   })
+  const hasUnsavedDraftRef = React.useRef(false)
+  const isSubmittedRef = React.useRef(false)
+  const wasLoadedRef = React.useRef(false)
 
   React.useEffect(() => {
     latestDraftRef.current = {
@@ -66,20 +69,36 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
     setIsLoaded(true)
   }, [])
 
+  const persistDraftNow = React.useCallback(() => {
+    if (isSubmittedRef.current) return
+    try {
+      localStorage.setItem("newPostDraft", JSON.stringify(latestDraftRef.current))
+      hasUnsavedDraftRef.current = false
+    } catch (e) {}
+  }, [])
+
   React.useEffect(() => {
-    if (!isLoaded) return
-    const persistDraft = () => {
-      try {
-        localStorage.setItem("newPostDraft", JSON.stringify(latestDraftRef.current))
-      } catch (e) {}
+    if (!isLoaded || isSubmittedRef.current) return
+    if (!wasLoadedRef.current) {
+      wasLoadedRef.current = true
+      return
     }
-    const timeout = setTimeout(persistDraft, 400)
-    window.addEventListener("beforeunload", persistDraft)
+    hasUnsavedDraftRef.current = true
+    const timeout = setTimeout(persistDraftNow, 400)
+    window.addEventListener("beforeunload", persistDraftNow)
     return () => {
       clearTimeout(timeout)
-      window.removeEventListener("beforeunload", persistDraft)
+      window.removeEventListener("beforeunload", persistDraftNow)
     }
-  }, [isLoaded, content, featuredImageUrl, playImageUrl, popupEnabled, formDataState])
+  }, [isLoaded, content, featuredImageUrl, playImageUrl, popupEnabled, formDataState, persistDraftNow])
+
+  React.useEffect(() => {
+    return () => {
+      if (hasUnsavedDraftRef.current && !isSubmittedRef.current) {
+        persistDraftNow()
+      }
+    }
+  }, [persistDraftNow])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormDataState(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -114,6 +133,8 @@ export default function NewPostForm({ userRole, categories }: { userRole: string
           try {
             const res = await createPost(formData)
             if (res?.success) {
+              isSubmittedRef.current = true
+              hasUnsavedDraftRef.current = false
               localStorage.removeItem("newPostDraft")
               toast.success("Post created successfully!")
               router.push("/admin/posts")

@@ -127,3 +127,31 @@ test("sanitizePastedHtml cleans external Docs/ChatGPT/Word HTML in browser-like 
   const sample = '<p style="color: rgb(0, 0, 0)">Hello</p>'
   assert.equal(sanitizePastedHtml(sample), sample)
 })
+
+test("sanitizeDarkTextColorsForDisplay preserves all complex blocks, entities, attributes, and multilingual text with zero data loss", () => {
+  const complexHtml = [
+    '<!-- comment preserved -->',
+    '<h1 data-style="color: black">Title &amp; Insights &lt;2026&gt;</h1>',
+    '<blockquote><p style="color: #000000">Quote in Hindi: शेयर बाजार अपडेट</p></blockquote>',
+    '<ul><li><p style="color: rgb(17, 24, 39)">Bullet 1</p></li></ul>',
+    '<ol><li><p style="color: windowtext">Numbered 1</p></li></ol>',
+    '<table><thead><tr><th style="color:#000">Ticker</th></tr></thead><tbody><tr><td style="color:#111">RELIANCE</td></tr></tbody></table>',
+    '<pre><code style="color:#000">const price = 2500;</code></pre>',
+  ].join("")
+
+  const cleaned = sanitizeDarkTextColorsForDisplay(complexHtml)
+
+  assert.ok(cleaned.includes("<!-- comment preserved -->"))
+  assert.ok(cleaned.includes('data-style="color: black"'))
+  assert.ok(cleaned.includes("Title &amp; Insights &lt;2026&gt;"))
+  assert.ok(cleaned.includes("Quote in Hindi: शेयर बाजार अपडेट"))
+  assert.ok(cleaned.includes("Bullet 1"))
+  assert.ok(cleaned.includes("Numbered 1"))
+  assert.ok(cleaned.includes("RELIANCE"))
+  assert.ok(cleaned.includes("const price = 2500;"))
+  assert.ok(!cleaned.includes('style="color: #000000"'))
+  assert.ok(!cleaned.includes('style="color: rgb(17, 24, 39)"'))
+  assert.ok(!cleaned.includes('style="color: windowtext"'))
+  assert.ok(!cleaned.includes('style="color:#000"'))
+  assert.ok(!cleaned.includes('style="color:#111"'))
+})
