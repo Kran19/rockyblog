@@ -140,13 +140,23 @@
   margin-bottom: 0.3em !important;
 }
 
-/* Hide & collapse empty paragraphs and break-only paragraphs */
-.prose p:empty,
-.prose p:has(br:only-child),
-.prose p:blank {
+/* Hide & collapse empty paragraphs in published reader view only (never inside RichTextEditor, or Enter creates hidden lines) */
+.prose:not(.tiptap-editor-content):not(.ProseMirror) p:empty,
+.prose:not(.tiptap-editor-content):not(.ProseMirror) p:has(br:only-child),
+.prose:not(.tiptap-editor-content):not(.ProseMirror) p:blank {
   display: none !important;
   margin: 0 !important;
   padding: 0 !important;
+}
+
+.tiptap-editor-content.prose p:empty,
+.tiptap-editor-content.prose p:has(br:only-child),
+.tiptap-editor-content.prose p:blank,
+.ProseMirror p:empty,
+.ProseMirror p:has(br:only-child),
+.ProseMirror p:blank {
+  display: block !important;
+  min-height: 1.5em;
 }
 
 /* Mobile-Safe Prose Containment (Prevents Horizontal Overflow / Zoom-Out Breakage) */
